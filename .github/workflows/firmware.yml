@@ -1,0 +1,59 @@
+name: Firmware
+# Used by ci.yml and release.yml: compiles the firmware for the board, and runs it in an emulator.
+on: workflow_call
+permissions:
+  contents: read
+jobs:
+  build:
+    name: build ${{ matrix.kind }}
+    strategy:
+      fail-fast: false
+      matrix: { kind: [board, emulator] }
+    runs-on: ubuntu-latest
+    container: { image: "espressif/idf-rust:esp32s3_1.95.0.0", options: --user root }
+    defaults: { run: { working-directory: firmware/dongle, shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v5
+        with:
+          path: |
+            firmware/dongle/.embuild
+            firmware/dongle/target
+          key: firmware-${{ matrix.kind }}-${{ hashFiles('firmware/dongle/Cargo.lock', 'firmware/dongle/.cargo/config.toml', 'firmware/dongle/sdkconfig.*', 'firmware/dongle/partitions.csv') }}
+      - name: Build
+        run: |
+          export HOME=/home/esp
+          source /home/esp/export-esp.sh
+          export PATH="/home/esp/.cargo/bin:$PATH"
+          git config --global --add safe.directory '*'
+          if [ ${{ matrix.kind }} = emulator ]; then
+            export ESP_IDF_SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.emulator"
+            features="--features emulator"
+          fi
+          cargo build --release ${features:-}
+      - run: |
+          mkdir -p out
+          cd target/xtensa-esp32s3-espidf/release
+          cp doppio-dongle bootloader.bin partition-table.bin ../../../out/
+          ls -l ../../../out
+          cp ../../../Cargo.lock ../../../out/
+      - uses: actions/upload-artifact@v7
+        with: { name: "firmware-${{ matrix.kind }}", path: firmware/dongle/out/, if-no-files-found: error }
+
+  emulate:
+    name: run on an emulated chip
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v8
+        with: { name: firmware-emulator, path: out }
+      - run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libsdl2-2.0-0 libslirp0 libpixman-1-0
+          pipx install esptool
+          (cd mcp && npm ci --omit=optional)
+          release=https://github.com/espressif/qemu/releases/download/esp-develop-9.2.2-20261109
+          curl -sfL $release/qemu-xtensa-softmmu-esp_develop_9.2.2_20261109-x86_64-linux-gnu.tar.xz | tar -xJ
+      - run: PATH="$PWD/qemu/bin:$PATH" firmware/emulate.sh out

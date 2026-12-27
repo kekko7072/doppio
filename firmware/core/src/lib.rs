@@ -1,5 +1,7 @@
 //! Doppio's logic, with no hardware code, so all of it is tested on a PC.
 //! The behaviour is specified in `protocol/PROTOCOL.md`.
+pub mod agent;
+pub mod button;
 pub mod engine;
 pub mod frame;
 pub mod http;

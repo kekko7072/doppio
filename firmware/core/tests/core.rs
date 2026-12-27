@@ -236,7 +236,7 @@ struct Agent(Mcp<SimPort, SimHost>);
 
 impl Agent {
     fn ask(&self, method: &str, params: Value) -> Value {
-        self.0.handle(&json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})).unwrap()
+        self.0.handle(&json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})).map(|t| serde_json::from_str(&t).unwrap()).unwrap()
     }
     /// Text of the answer, marked when it is an error, and the reports the host received.
     fn call(&self, name: &str, args: Value) -> (String, Vec<Vec<u8>>) {
@@ -260,7 +260,8 @@ fn mcp_protocol() {
     assert_eq!(a.ask("tools/call", json!({"name": "nope"}))["error"]["code"], -32602);
     assert!(a.0.handle(&json!({"jsonrpc": "2.0", "method": "notifications/initialized"})).is_none());
     for bad in [json!([]), json!(1), json!({"id": 3}), json!({"id": null, "method": "ping"})] {
-        assert_eq!(a.0.handle(&bad).unwrap()["error"]["code"], -32600);
+        let reply: Value = serde_json::from_str(&a.0.handle(&bad).unwrap()).unwrap();
+        assert_eq!(reply["error"]["code"], -32600);
     }
     assert!(!a.0.is_urgent(&json!({"method": "tools/call", "params": {"name": "type_text", "arguments": {"text": "release_all"}}})));
 }

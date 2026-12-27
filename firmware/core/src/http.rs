@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 const MAX_BODY: usize = 16 * 1024;
-const MAX_CLIENTS: usize = 4;
+const MAX_CLIENTS: usize = 3;
 
 /// Compares in constant time, so response timing reveals nothing about the key.
 fn same(a: &[u8], b: &[u8]) -> bool {
@@ -84,7 +84,7 @@ fn answer<P: Port, H: Host<P>>(stream: &TcpStream, key: &str, mcp: &Mcp<P, H>, t
     // One action at a time, except an emergency stop.
     let _turn = (!mcp.is_urgent(&message)).then(|| turn.lock().unwrap_or_else(|e| e.into_inner()));
     match mcp.handle(&message) {
-        Some(reply) => (200, reply.to_string()),
+        Some(reply) => (200, reply),
         None => (202, String::new()),
     }
 }
@@ -127,7 +127,7 @@ where
             let _ = reply(&stream, code, &body);
             CLIENTS.fetch_sub(1, Ordering::SeqCst);
         };
-        if std::thread::Builder::new().stack_size(12 * 1024).spawn(work).is_err() {
+        if std::thread::Builder::new().stack_size(16 * 1024).spawn(work).is_err() {
             CLIENTS.fetch_sub(1, Ordering::SeqCst);
         }
     }

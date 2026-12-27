@@ -69,7 +69,7 @@ HTML = f'''<!DOCTYPE html>
 <meta name="author" content="Francesco Vezzani">
 <meta name="theme-color" content="#0066cc">
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon.png">
-<link rel="alternate" type="text/markdown" href="/llms.txt" title="Doppio for AI assistants">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="Doppio for AI assistants"><link rel="alternate" type="text/markdown" href="/skill.md" title="Agent skill: use Doppio"><link rel="alternate" type="text/markdown" href="/order.md" title="Agent skill: order a Doppio">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Doppio by vezz.io">
 <meta property="og:title" content="Doppio: the universal USB"><meta property="og:description" content="{DESC}">
 <meta property="og:url" content="{URL}/"><meta property="og:image" content="{URL}/og.png">
@@ -82,14 +82,14 @@ HTML = f'''<!DOCTYPE html>
 *{{box-sizing:border-box;min-width:0}}html{{scroll-behavior:smooth;scroll-padding-top:72px}}
 body{{margin:0;background:#fff;color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}}
 .in{{max-width:1120px;margin:auto;padding-inline:max(20px,4vw)}}
-header{{position:sticky;top:0;background:#fffffff2;border-bottom:1px solid var(--line);z-index:2}}
-header .in{{display:flex;align-items:center;gap:24px;height:60px}}header b{{font-size:20px;letter-spacing:-.03em}}header b a{{color:inherit}}
-nav{{margin-left:auto;display:flex;gap:22px}}a{{color:var(--blue);text-decoration:none}}a:hover{{text-decoration:underline}}
-nav a{{color:var(--ink);font-size:15px;padding-block:10px}}
+header{{position:sticky;top:0;background:var(--blue);color:#fff;z-index:2}}
+header .in{{display:flex;align-items:center;height:68px}}header a{{color:#fff}}.logo{{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.03em}}.logo svg{{width:34px;height:22px}}.logo:hover{{text-decoration:none}}
+nav{{margin-left:auto;display:flex;align-items:center;gap:28px}}a{{color:var(--blue);text-decoration:none}}a:hover{{text-decoration:underline}}
+nav a{{font-size:16px;padding-block:10px}}nav .try{{background:#fff;color:var(--blue);font-weight:600;padding:0 18px;min-height:40px;display:flex;align-items:center;border-radius:20px}}
 h1{{font-size:clamp(40px,7vw,76px);line-height:1;letter-spacing:-.045em;margin:0 0 20px;max-width:14ch}}
 h2{{font-size:clamp(30px,4.4vw,48px);line-height:1.06;letter-spacing:-.035em;margin:0 0 18px;max-width:20ch}}
 h3{{font-size:21px;letter-spacing:-.015em;margin:0 0 6px}}p{{margin:0 0 16px;max-width:64ch}}
-.hero{{background:var(--blue);color:#fff;overflow:hidden}}.hero .in{{padding-top:clamp(40px,6vw,76px)}}.hero p{{font-size:clamp(18px,2vw,22px);max-width:52ch}}
+.hero{{background:var(--blue);color:#fff;overflow:hidden}}.hero .in{{padding-top:clamp(32px,4.5vw,56px)}}.hero p{{font-size:clamp(18px,2vw,22px);max-width:52ch}}
 .hero svg{{display:block;width:100%;height:auto;margin-top:-10px}}
 .go{{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0}}.go a{{min-height:48px;display:flex;align-items:center;padding:0 22px;border-radius:24px;font-weight:600}}
 .hero .go a{{background:#fff;color:var(--blue)}}.hero .go a+a{{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}}
@@ -106,12 +106,12 @@ figure{{margin:0}}figure img{{width:100%;height:auto;display:block;border-radius
 details{{border-bottom:1px solid var(--line)}}summary{{cursor:pointer;font-weight:600;font-size:19px;padding:18px 0}}details p{{color:var(--soft)}}
 footer{{border-top:1px solid var(--line);padding-block:32px;font-size:15px;color:var(--soft)}}footer .in{{display:flex;flex-wrap:wrap;gap:8px 24px}}footer a{{padding-block:6px}}
 :focus-visible{{outline:3px solid #ffb800;outline-offset:3px}}
-@media(max-width:760px){{.two,.grid{{grid-template-columns:minmax(0,1fr)}}nav a:not(:last-child){{display:none}}.list li{{grid-template-columns:minmax(0,1fr);gap:4px}}.hero svg{{width:150%;margin-left:-6%}}}}
+@media(max-width:760px){{.two,.grid{{grid-template-columns:minmax(0,1fr)}}nav a:not(.keep){{display:none}}nav{{gap:18px}}.list li{{grid-template-columns:minmax(0,1fr);gap:4px}}.hero svg{{width:150%;margin-left:-6%}}}}
 @media(prefers-reduced-motion:reduce){{html{{scroll-behavior:auto}}}}
 </style>
 </head>
 <body>
-<header><div class="in"><b><a href="/">Doppio</a></b><nav aria-label="Main"><a href="#agents">AI agents</a><a href="#hardware">Hardware</a><a href="#faq">Questions</a><a href="{REPO}">GitHub</a></nav></div></header>
+<header><div class="in"><a class="logo" href="/"><svg viewBox="200 290 624 444" fill="none" stroke="#fff" stroke-width="64" aria-hidden="true"><rect x="232" y="322" width="380" height="380" rx="96"/><rect x="412" y="322" width="380" height="380" rx="96"/></svg>Doppio</a><nav aria-label="Main"><a href="#agents">AI agents</a><a href="#hardware">Hardware</a><a href="#faq">Questions</a><a class="keep" href="{REPO}">GitHub</a><a class="try keep" href="/app/">Try it</a></nav></div></header>
 <main>
 <div class="hero"><div class="in">
 <h1>The universal USB</h1>
@@ -136,14 +136,14 @@ footer{{border-top:1px solid var(--line);padding-block:32px;font-size:15px;color
 </ul></div></section>
 
 <section class="dark" id="agents"><div class="in two">
-<div><h2>Give your AI agent real hands</h2><p>Tap Start in the app and it becomes an MCP server on your own network. Hand the address and key to your agent, and it can type, click and press buttons on a machine that has never heard of AI.</p><p>No cloud in between. The key changes every time, and one tap stops it and releases every key.</p><p><a href="/skill.md">Agent skill (skill.md)</a></p></div>
+<div><h2>Give your AI agent real hands</h2><p>Tap Start in the app and it becomes an MCP server on your own network. Hand the address and key to your agent, and it can type, click and press buttons on a machine that has never heard of AI.</p><p>No cloud in between. The key changes every time, and one tap stops it and releases every key.</p><p>For agents: <a href="/skill.md">how to use Doppio</a>, <a href="/order.md">how to order one</a>, <a href="/llms.txt">everything in one file</a></p></div>
 <div><pre><code>claude mcp add --transport http doppio \\
   http://192.168.1.20:8765/mcp \\
   --header "Authorization: Bearer YOUR_KEY"</code></pre><p>Then ask: “Open the setup menu and set the pressure to 4.2.”</p></div>
 </div></section>
 
 <section id="hardware"><div class="in two">
-<div><h2>As simple and cheap as it can be</h2><div class="price">$5.55</div><p>in parts per board: 17 parts around one ESP32-S3 module, at JLCPCB’s small-quantity prices on 27 December 2026. The bare board, assembly, shipping and tax come on top.</p><p>USB-A on one end, USB-C on the other, in 37 × 22 mm plus the plugs. The schematic, layout and ready-to-upload order files are public. <a href="{REPO}/blob/main/docs/hardware.md">Read the hardware guide</a></p></div>
+<div><h2>As simple and cheap as it can be</h2><div class="price">$5.55</div><p>in parts per board: 17 parts around one ESP32-S3 module, at JLCPCB’s small-quantity prices on 27 December 2026. The bare board, assembly, shipping and tax come on top.</p><p>USB-A on one end, USB-C on the other, in 37 × 22 mm plus the plugs. The schematic, layout and ready-to-upload order files are public. <a href="{REPO}#get-one-made">How to get one made</a></p></div>
 <figure><img src="/board.png" width="1160" height="760" loading="lazy" alt="3D render of the blue Doppio D1001 circuit board"><figcaption>Model D1001. The radio module, both plugs and the button have no 3D model, so the render shows only their pads.</figcaption></figure>
 </div></section>
 
@@ -186,6 +186,7 @@ Key facts:
 
 - [Overview and quick start]({REPO}/blob/main/README.md)
 - [Agent skill]({URL}/skill.md): how an AI agent connects to and operates Doppio
+- [Order skill]({URL}/order.md): how to have boards made by JLCPCB or another maker
 - [Hardware guide]({REPO}/blob/main/docs/hardware.md): parts, ordering, bring-up
 - [Bluetooth protocol]({REPO}/blob/main/protocol/PROTOCOL.md)
 - [Profile schema]({URL}/profile.schema.json)
@@ -217,13 +218,14 @@ def main():
     w("llm.txt", LLMS)  # some tools look for the singular name
     w("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n")
     w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-      + "".join(f"<url><loc>{URL}{p}</loc><lastmod>{UPDATED}</lastmod></url>" for p in ("/", "/privacy")) + "</urlset>\n")
+      + "".join(f"<url><loc>{URL}{p}</loc><lastmod>{UPDATED}</lastmod></url>" for p in ("/", "/privacy", "/llms.txt", "/skill.md", "/order.md")) + "</urlset>\n")
     w("404.html", PRIVACY.split("<p>Updated")[0].replace("Privacy policy", "Page not found")
       .replace("Doppio privacy policy", "Page not found").replace("Doppio collects no personal data.", "Page not found.")
       .replace(f'<link rel="canonical" href="{URL}/privacy">', '<meta name="robots" content="noindex">')
       + '<p>Try the <a href="/">home page</a>.</p></body></html>')
     repo = ROOT.parent
-    shutil.copy(repo / ".claude/skills/doppio-agent/SKILL.md", OUT / "skill.md")
+    shutil.copy(repo / "mcp/SKILL.md", OUT / "skill.md")
+    shutil.copy(repo / "hardware/order/SKILL.md", OUT / "order.md")
     shutil.copy(repo / "profiles/profile.schema.json", OUT / "profile.schema.json")
     shutil.copy(repo / "app/icon/icon.svg", OUT / "icon.svg")
     shutil.copy(repo / "hardware/render.png", OUT / "board.png")

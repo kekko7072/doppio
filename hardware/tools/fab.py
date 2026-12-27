@@ -1,4 +1,4 @@
-"""Export everything JLCPCB needs: Gerber/drill zip, BOM and placement (CPL)."""
+"""Export what a board maker needs into order/: Gerber/drill zip, BOM and placement (CPL)."""
 import csv
 import io
 import shutil
@@ -11,7 +11,7 @@ from pathlib import Path
 from design import JLCPCB_FIX, PARTS
 
 ROOT = Path(__file__).resolve().parent.parent
-PCB, OUT, TMP = ROOT / "kicad/D1001.kicad_pcb", ROOT / "jlcpcb", ROOT / "build/gerber"
+PCB, OUT, TMP = ROOT / "kicad/D1001.kicad_pcb", ROOT / "order", ROOT / "build/gerber"
 
 # Unit prices (USD, small quantity) read from JLCPCB stock data on 2026-12-27.
 PRICES = {"C2913206": 4.6974, "C2988371": 0.4216, "C82942": 0.054, "C720521": 0.1097, "C8598": 0.0236,
@@ -56,12 +56,12 @@ def main():
 
     groups = defaultdict(list)
     for ref, p in fitted.items():
-        groups[(p[1], p[2].split(":")[1], p[3])].append(ref)
+        groups[(p[1], p[2].split(":")[1], p[3], p[4])].append(ref)
     with open(OUT / "bom.csv", "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
-        for (value, fp, lcsc), refs in groups.items():
-            w.writerow([value, ",".join(refs), fp, lcsc])
+        w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Manufacturer Part"])
+        for (value, fp, lcsc, mpn), refs in groups.items():
+            w.writerow([value, ",".join(refs), fp, lcsc, mpn])
     cost = sum(PRICES[p[3]] for p in fitted.values())
     print(f"{len(fitted)} parts, {len(groups)} lines, parts cost ${cost:.2f} per board")
 

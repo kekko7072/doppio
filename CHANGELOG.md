@@ -7,6 +7,8 @@ Versions follow [Semantic Versioning](https://semver.org). Nothing here has been
 ### Added
 - Board model D1001: USB-A and USB-C plugs, smaller, blue
 - Firmware core in Rust: protocol, profiles, macros and an MCP server, tested on a PC
+- Hardware tests: pins against the datasheets, and an ngspice simulation of the power path
+- A SKILL.md in every folder, and an ordering guide in the README
 - Skill that helps an agent order boards for someone
 - Disclaimer, acceptable use, code of conduct and security policy
 

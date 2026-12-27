@@ -13,6 +13,5 @@ kicad-cli sch export netlist -o build/D1001.net kicad/D1001.kicad_sch
 "$KICAD_PYTHON" tools/gen_board.py place
 python3 tools/route.py
 "$KICAD_PYTHON" tools/gen_board.py finish
-kicad-cli pcb drc --schematic-parity --severity-error --exit-code-violations \
-  -o build/drc.rpt kicad/D1001.kicad_pcb
 python3 tools/fab.py
+./check.sh

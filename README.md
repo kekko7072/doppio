@@ -58,12 +58,32 @@ claude mcp add --transport http doppio http://192.168.1.20:8765/mcp --header "Au
 
 Without the app, [`mcp/`](mcp/) runs the same tools as a local command.
 
-## Hardware
+## Get one made
 
-The board has a USB-A plug on one end and a USB-C plug on the other. Its 17 parts cost about $5.55 per board at JLCPCB's small-quantity prices
-(27 December 2026), before the bare board, assembly fees, shipping and tax. Order files are in
-[`hardware/jlcpcb/`](hardware/jlcpcb/) and the guide is in [docs/hardware.md](docs/hardware.md).
-An off-the-shelf ESP32-S3 SuperMini board is the planned no-solder alternative.
+There is no shop. The files in [`hardware/order/`](hardware/order/) are ready for a board maker,
+who solders everything. **No board has been built and tested yet**, so the first ones are at your own risk.
+
+**JLCPCB** (what the files are prepared for):
+
+1. Open [jlcpcb.com](https://jlcpcb.com), choose **Order Now** and upload `gerbers.zip`.
+2. Choose 5 boards and the colour **blue**. Leave everything else as it is.
+3. Turn on **PCB Assembly**: Standard, top side, 5 boards.
+4. Upload `bom.csv` and `cpl.csv`. Tick every line: J1, J2 and U1 may start unticked.
+5. In the preview, check that both plugs point outwards and U1 stays inside the board.
+6. Choose "Development Board" as the product description, then check out.
+
+On 27 December 2026 this was quoted at $115.23 for 5 boards, plus shipping and tax. The parts are
+about $5.55 of each board; most of the rest is fixed set-up cost.
+
+**Another maker** (PCBWay, Seeed Fusion, Elecrow, a local shop): send the same three files and ask for
+"2 layers, 1.6 mm, blue, turnkey assembly, top side". `bom.csv` lists manufacturer part numbers. Ask
+them to confirm the rotation of U1, U2, U3, J1 and J2 against the white marks, because makers count
+rotation differently.
+
+**Let your AI agent do it:** give it [`hardware/order/SKILL.md`](hardware/order/SKILL.md) and say
+"help me order a Doppio". It stops before paying.
+
+Details, first power-up and design notes: [docs/hardware.md](docs/hardware.md).
 
 ## Repository
 
@@ -77,6 +97,8 @@ An off-the-shelf ESP32-S3 SuperMini board is the planned no-solder alternative.
 | [`firmware/`](firmware/) | Rust firmware (in progress) |
 | [`docs/`](docs/) | Hardware, architecture |
 | [`site/`](site/) | doppio.vezz.io |
+
+Every folder has a `SKILL.md` with all the steps to work on it, for people and for AI agents.
 
 ## Roadmap
 

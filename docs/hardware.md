@@ -18,15 +18,7 @@ the minimum quantity first. A changed board gets the next model number.
 Left out on purpose: reset button (replug instead), USB serial chip (the ESP32-S3 has its own),
 battery (the host supplies power).
 
-### Order it from JLCPCB
-
-1. Upload `hardware/jlcpcb/gerbers.zip`. Two layers, 1.6 mm, everything else default.
-2. Choose 5 boards, blue, and turn on PCB Assembly: **Standard**, top side. JLCPCB does not fit the
-   module or the plugs on its Economic line.
-3. Upload `bom.csv` and `cpl.csv`.
-4. **Check every part's rotation in the preview**, above all J1, J2, U1, U2, U3 and D1 to D3. JLCPCB's
-   zero-degree positions sometimes differ from KiCad's. Pin 1 marks must line up.
-5. Check that the module's antenna is at the long edge without parts, and that both plugs point outwards.
+Ordering steps are in the [README](../README.md#get-one-made).
 
 ### Before plugging one into a computer
 
@@ -35,14 +27,22 @@ battery (the host supplies power).
 3. Power it from a current-limited USB supply and measure 3.3 V on the regulator's output (C2).
 4. Hold PAIR, plug into a computer, and look for an Espressif USB device.
 
+### Checks
+
+`hardware/build.sh` stops if any of these fails:
+
+- electrical rules, layout rules and schematic-to-board match, in KiCad
+- `test/check_pins.py`: every important pin against tables copied from the datasheets
+- `test/simulate.py`: the power path in ngspice, with a strong host, a weak host and a long extension
+  cable, under full radio load. LTspice can open the circuits it writes to `build/`.
+
+These prove the design is consistent and has margin. Only a real board proves that it works.
+
 ### Change the board
 
 `hardware/tools/design.py` holds every part, connection and position. `hardware/build.sh`
 regenerates the schematic, board and order files, and stops if a check fails. Autorouting can
 differ between runs, so look at the board again after each rebuild.
-
-On 27 December 2026 JLCPCB quoted $116.14 for 5 assembled boards, before shipping and tax. Most of
-that is fixed set-up cost, so more boards cost far less each.
 
 ## USB vendor and product IDs
 

@@ -21,6 +21,7 @@ Key facts:
 
 - [Overview and quick start](https://github.com/kekko7072/doppio/blob/main/README.md)
 - [Agent skill](https://doppio.vezz.io/skill.md): how an AI agent connects to and operates Doppio
+- [Order skill](https://doppio.vezz.io/order.md): how to have boards made by JLCPCB or another maker
 - [Hardware guide](https://github.com/kekko7072/doppio/blob/main/docs/hardware.md): parts, ordering, bring-up
 - [Bluetooth protocol](https://github.com/kekko7072/doppio/blob/main/protocol/PROTOCOL.md)
 - [Profile schema](https://doppio.vezz.io/profile.schema.json)

@@ -26,4 +26,16 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci --omit=optional
       - run: npm test
-  # The firmware build joins here once firmware/ has code.
+  hardware:
+    runs-on: ubuntu-latest
+    container: { image: "kicad/kicad:10.0.9", options: --user root }
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update && apt-get install -y --no-install-recommends ngspice
+      - run: hardware/check.sh
+  firmware-core:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: firmware/core } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked

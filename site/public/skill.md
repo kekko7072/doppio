@@ -1,5 +1,5 @@
 ---
-name: doppio
+name: doppio-agent
 description: Operate a computer, console or machine through Doppio, a physical USB keyboard, mouse and gamepad controlled over MCP. Use when the user wants an agent to type, click or press buttons on another device through their Doppio dongle, or asks how to connect one.
 ---
 

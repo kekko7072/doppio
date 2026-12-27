@@ -19,7 +19,7 @@ Website and browser demo: [doppio.vezz.io](https://doppio.vezz.io)
 | App (iOS, Android, macOS, Windows, Linux, web) | Works against a simulated dongle |
 | MCP server (in the app and as a command) | Works against a simulated dongle |
 | Board, model D1001 | Designed, passes electrical and layout checks, **not yet manufactured** |
-| Firmware (Rust) | Logic and MCP server written and tested on a PC. The part that drives the chip is **not written yet**, so nothing works on real hardware today |
+| Firmware (Rust) | Compiles for the board. Its logic is tested on a PC, and its MCP server on an emulated ESP32-S3. USB, Bluetooth and Wi-Fi have **never run on a real board** |
 
 ## What makes it different
 
@@ -106,7 +106,7 @@ Every folder has a `SKILL.md` with all the steps to work on it, for people and f
 
 ## Roadmap
 
-1. Firmware: USB keyboard, then Bluetooth and pairing, then profiles, macros and log
+1. Test the firmware on the first real boards
 2. First boards tested, then store releases
 3. Phone microphone as a USB microphone
 4. Phone camera as a USB webcam (over Wi-Fi, at modest resolution: the chip is USB Full Speed)

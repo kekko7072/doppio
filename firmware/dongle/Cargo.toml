@@ -1,6 +1,6 @@
 [package]
 name = "doppio-dongle"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 license-file = "../../LICENSE.md"
 description = "Doppio on the ESP32-S3: USB, Bluetooth, Wi-Fi, button and LED around doppio-core."

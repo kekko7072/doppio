@@ -1,6 +1,7 @@
 # Contributing
 
-Bug reports, device profiles and pull requests are welcome.
+Bug reports, device profiles and pull requests are welcome. Please follow the
+[code of conduct](CODE_OF_CONDUCT.md) and the [acceptable use rules](DISCLAIMER.md).
 
 Doppio is also offered under commercial licenses, so contributions need one extra permission.
 By opening a pull request you confirm that you wrote the contribution, or have the right to

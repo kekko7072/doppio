@@ -89,7 +89,10 @@ An off-the-shelf ESP32-S3 SuperMini board is the planned no-solder alternative.
 
 ## Use it responsibly
 
-Use Doppio only on devices you own or are explicitly allowed to test.
+Doppio is for research, development and hobby use, not for breaking into or damaging anything.
+Use it only on devices you own or are explicitly allowed to control, and at your own risk.
+Read the [disclaimer and acceptable use](DISCLAIMER.md) and the [code of conduct](CODE_OF_CONDUCT.md).
+
 Pairing needs a press of the physical button, and everything is released when the link drops.
 
 ## License

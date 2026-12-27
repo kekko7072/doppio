@@ -4,6 +4,20 @@ Versions follow [Semantic Versioning](https://semver.org). Nothing here has been
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-27
+
+The first firmware for the board. It has run only on an emulated chip, without USB or Bluetooth.
+
+### Added
+- Dongle firmware: USB HID, Bluetooth with pairing confirmed by the button, status light
+- MCP server on the dongle over Wi-Fi, turned on from the app, so agents work with the app closed
+- Every change starts the firmware on an emulated ESP32-S3 and uses it with a real MCP client
+- Ready-to-load firmware image in each release, and a list of first tests for a real board
+- Brand guide in `brand/`
+
+### Fixed
+- The dongle's MCP server ran out of memory when an agent asked for its tools
+
 ## 0.2.0 - 2026-12-27
 
 Still a preview: the app works with the simulated dongle. No board has been built, and the firmware

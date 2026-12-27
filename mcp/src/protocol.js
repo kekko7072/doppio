@@ -8,7 +8,7 @@ export const UUID = {
 };
 export const Msg = {
   hello: 0x01, profileSet: 0x02, input: 0x03, releaseAll: 0x04,
-  macroSet: 0x05, macroPlay: 0x06, macroStop: 0x07, statusGet: 0x08,
+  macroSet: 0x05, macroPlay: 0x06, macroStop: 0x07, statusGet: 0x08, agentSet: 0x09, agentGet: 0x0a,
   response: 0x80, status: 0x90, reportSent: 0x91, hostReport: 0x92, error: 0x93,
 };
 export const STATUS = [

@@ -69,44 +69,8 @@ pub fn key_for(c: char) -> Option<(u8, u8)> {
     }
 }
 
-fn tools() -> Value {
-    let num = |min: f64, max: f64, def: f64| json!({"type": "number", "minimum": min, "maximum": max, "default": def});
-    let int = |min: i64, max: i64, def: i64| json!({"type": "integer", "minimum": min, "maximum": max, "default": def});
-    let list = |items: Value, max: u32| json!({"type": "array", "items": items, "maxItems": max});
-    let keys = KEYS.map(|k| k.0).join(", ");
-    let tool = |name: &str, text: &str, props: Value, required: &[&str]| {
-        let read_only = name == "get_status";
-        json!({"name": name, "description": text,
-            "inputSchema": {"type": "object", "properties": props, "required": required},
-            "annotations": {"readOnlyHint": read_only, "destructiveHint": !read_only, "openWorldHint": !read_only}})
-    };
-    json!([
-        tool("get_status", "USB state, active profile, last report from the host, and available profiles.", json!({}), &[]),
-        tool("set_profile", "Become a different USB device. The host sees an unplug and a replug.",
-            json!({"id": {"type": "string"}}), &["id"]),
-        tool("load_custom_profile", "Check a custom HID profile (JSON, see https://doppio.vezz.io/profile.schema.json) \
-            and keep it until power off. Then use set_profile.", json!({"profile": {"type": "object"}}), &["profile"]),
-        tool("type_text", "Type text on the host as a keyboard. US layout only.",
-            json!({"text": {"type": "string", "minLength": 1, "maxLength": 500}, "interval_ms": num(2., 500., 12.)}), &["text"]),
-        tool("press_keys", &format!("Press a key combination and release it. Keys: single characters, or {keys}."),
-            json!({"keys": list(json!({"type": "string"}), 6),
-                "modifiers": list(json!({"type": "string", "enum": MODIFIERS}), 4), "hold_ms": num(1., 10_000., 40.)}), &[]),
-        tool("move_mouse", "Move the pointer by a relative distance and/or scroll (positive scrolls up).",
-            json!({"dx": int(-5000, 5000, 0), "dy": int(-5000, 5000, 0), "wheel": int(-100, 100, 0)}), &[]),
-        tool("click_mouse", "Click a mouse button at the current pointer position.",
-            json!({"button": {"type": "string", "enum": BUTTONS, "default": "left"}, "count": int(1, 3, 1)}), &[]),
-        tool("gamepad", "Hold a gamepad state for a while, then release it.",
-            json!({"buttons": list(json!({"type": "integer", "minimum": 1, "maximum": 16}), 16),
-                "dpad": {"type": "string", "enum": HAT, "default": "none"},
-                "left_x": num(-1., 1., 0.), "left_y": num(-1., 1., 0.), "right_x": num(-1., 1., 0.), "right_y": num(-1., 1., 0.),
-                "hold_ms": num(1., 10_000., 100.)}), &[]),
-        tool("play_reports", "Send raw HID input reports with exact timing, for any profile. Everything is released at the end.",
-            json!({"steps": {"type": "array", "minItems": 1, "maxItems": MAX_STEPS, "items": {"type": "object", "properties": {
-                "report": {"type": "string", "description": "Hex bytes, report ID first if the profile uses IDs"},
-                "delay_ms": num(0., 60_000., 0.), "interface": int(0, 3, 0)}, "required": ["report"]}}}), &["steps"]),
-        tool("release_all", "Emergency stop: ends any running sequence and releases every key and button.", json!({}), &[]),
-    ])
-}
+/// Fixed text: building this list from code needs more memory than a thread on the chip has.
+const TOOLS: &str = include_str!("tools.json");
 
 type Out = Result<String, String>;
 
@@ -181,7 +145,7 @@ impl<P: Port, H: Host<P>> Mcp<P, H> {
         q["method"] != "tools/call" || q["params"]["name"] == "release_all"
     }
 
-    pub fn handle(&self, q: &Value) -> Option<Value> {
+    pub fn handle(&self, q: &Value) -> Option<String> {
         let id = &q["id"];
         let method = q["method"].as_str().unwrap_or("");
         if q.is_object() && !method.is_empty() && q.get("id").is_none() {
@@ -197,14 +161,15 @@ impl<P: Port, H: Host<P>> Mcp<P, H> {
                     "serverInfo": {"name": "doppio", "version": env!("CARGO_PKG_VERSION")}, "instructions": INSTRUCTIONS}))
             }
             "ping" => Ok(json!({})),
-            "tools/list" => Ok(json!({"tools": tools()})),
+            "tools/list" => return Some(format!(r#"{{"jsonrpc":"2.0","id":{id},"result":{{"tools":{TOOLS}}}}}"#)),
             "tools/call" => self.call(params["name"].as_str().unwrap_or(""), &params["arguments"]).ok_or((-32602, "Unknown tool")),
             _ => Err((-32601, "Method not found")),
         };
-        Some(match result {
+        let reply = match result {
             Ok(r) => json!({"jsonrpc": "2.0", "id": id, "result": r}),
             Err((code, message)) => json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}}),
-        })
+        };
+        Some(reply.to_string())
     }
 
     fn call(&self, name: &str, a: &Value) -> Option<Value> {
@@ -425,4 +390,18 @@ fn named(j: &Value) -> Result<Named, String> {
         name: text("name").ok_or("The profile needs a name")?,
         profile: Profile::from_json(j).map_err(explain)?,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_tool_list_names_every_key() {
+        let tools: Value = serde_json::from_str(TOOLS).unwrap();
+        let press = tools.as_array().unwrap().iter().find(|t| t["name"] == "press_keys").unwrap();
+        for (name, _) in KEYS {
+            assert!(press["description"].as_str().unwrap().contains(name), "{name}");
+        }
+    }
 }

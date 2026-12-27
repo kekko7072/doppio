@@ -11,7 +11,11 @@ import 'link.dart';
 /// A software dongle plus a pretend host computer. It goes through the same encoded
 /// frames as real hardware, so it doubles as a reference for the firmware's behaviour.
 class SimulatedDongle implements DongleLink {
-  SimulatedDongle({this.enumerationDelay = const Duration(milliseconds: 300)});
+  SimulatedDongle({this.enumerationDelay = const Duration(milliseconds: 300), this.hasAgentServer = false});
+
+  /// Only for tests: pretends that joining Wi-Fi always works. The demo has no server to offer.
+  final bool hasAgentServer;
+  var _agent = <int>[0, 0, 0, 0, 0, 80, 0, 0];
 
   static const macroSlots = 4;
   final Duration enumerationDelay;
@@ -64,6 +68,11 @@ class SimulatedDongle implements DongleLink {
           _stopMacro();
         case Msg.statusGet:
           data0 = _status();
+        case Msg.agentGet when hasAgentServer:
+          data0 = _agent;
+          if (_agent[0] == 1) _agent = [2, ..._agent.skip(1)];
+        case Msg.agentSet when hasAgentServer:
+          _agent = f.payload[0] == 0 ? [0, 0, 0, 0, 0, 80, 0, 0] : [1, 192, 0, 2, 1, 80, 0, 2, 0x61, 0x62];
         default:
           status = Status.unsupported;
       }

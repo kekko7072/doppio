@@ -43,3 +43,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: cargo test --locked
+      - run: cargo build --locked --example serve
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: A real MCP client against the dongle's server
+        run: |
+          (cd ../../mcp && npm ci --omit=optional)
+          ./target/debug/examples/serve 8766 test &
+          node ../../mcp/check-dongle.js http://127.0.0.1:8766/mcp test
+  firmware:
+    uses: ./.github/workflows/firmware.yml

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:mcp_dart/mcp_dart.dart';
 
+import '../core/agent_access.dart';
 import '../core/bytes.dart';
 import '../core/keymap.dart';
 import '../core/macro.dart';
@@ -28,19 +29,7 @@ class AgentServer {
 
   String get url => 'http://${_hosts.first}:${_http.boundPort}/mcp';
 
-  /// Settings block understood by most MCP clients.
-  String get configJson => const JsonEncoder.withIndent('  ').convert({
-        'mcpServers': {
-          'doppio': {
-            'type': 'http',
-            'url': url,
-            'headers': {'Authorization': 'Bearer $token'},
-          },
-        },
-      });
-
-  String get claudeCommand =>
-      'claude mcp add --transport http doppio $url --header "Authorization: Bearer $token"';
+  AgentAccess get access => AgentAccess(url, token);
 
   static Future<AgentServer> start(
     DongleClient client,
@@ -113,7 +102,7 @@ class AgentServer {
 
   McpServer _build() {
     final server = McpServer(
-      const Implementation(name: 'doppio', version: '0.2.0'),
+      const Implementation(name: 'doppio', version: '0.3.0'),
       options: const McpServerOptions(
         instructions: 'Doppio is a physical USB device plugged into a host computer. These tools press real keys '
             'and move a real pointer on that host, and you cannot see its screen here. Switching profile unplugs '

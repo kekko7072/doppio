@@ -1,0 +1,45 @@
+[package]
+name = "doppio-dongle"
+version = "0.3.0"
+edition = "2024"
+license-file = "../../LICENSE.md"
+description = "Doppio on the ESP32-S3: USB, Bluetooth, Wi-Fi, button and LED around doppio-core."
+publish = false
+
+[[bin]]
+name = "doppio-dongle"
+harness = false
+
+[features]
+# Runs in Espressif's emulator: wired network instead of Wi-Fi, a pretend USB host, no Bluetooth.
+emulator = []
+
+[dependencies]
+doppio-core = { path = "../core" }
+esp-idf-svc = "0.54"
+esp32-nimble = "0.14"
+anyhow = "1"
+log = "0.4"
+# Not used directly. esp-idf-sys 0.39.0 does not build with 0.2.192: esp-rs/esp-idf issue 673
+libc = ">=0.2.190, <0.2.192"
+
+[build-dependencies]
+embuild = "0.33.7"
+
+[patch.crates-io]
+# Needed by esp32-nimble: https://github.com/esp-rs/espup/issues/440
+clang-sys = { git = "https://github.com/taks/clang-sys.git", branch = "load_with_flags" }
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+
+[[package.metadata.esp-idf-sys.extra_components]]
+remote_component = { name = "espressif/esp_tinyusb", version = "3.0.1" }
+bindings_header = "src/bind_usb.h"
+bindings_module = "tinyusb"
+
+[[package.metadata.esp-idf-sys.extra_components]]
+remote_component = { name = "espressif/mdns", version = "1" }
+bindings_header = "src/bind_mdns.h"

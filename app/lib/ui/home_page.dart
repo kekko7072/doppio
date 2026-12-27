@@ -96,6 +96,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     1 => ProfilesTab(client: c, library: widget.library),
                     2 => MacrosTab(client: c, library: widget.library),
                     3 => AgentTab(
+                        client: widget.client,
                         server: _agent,
                         busy: _agentBusy,
                         onToggle: c.connected || _agent != null ? _toggleAgent : null,

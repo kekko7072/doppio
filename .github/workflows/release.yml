@@ -5,7 +5,7 @@ on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: [.github/workflows/release.yml, app/pubspec.yaml, "app/android/**", "app/macos/**", "app/linux/**", "app/windows/**"]
+    paths: [.github/workflows/release.yml, .github/workflows/firmware.yml, app/pubspec.yaml, "app/android/**", "app/macos/**", "app/linux/**", "app/windows/**"]
 permissions:
   contents: read
 jobs:
@@ -18,7 +18,7 @@ jobs:
           - { name: linux, os: ubuntu-latest }
           - { name: web, os: ubuntu-latest }
           - { name: windows, os: windows-latest }
-          - { name: macos, os: macos-latest }
+          - { name: macos, os: macos-15-intel }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     defaults: { run: { working-directory: app, shell: bash } }
@@ -62,15 +62,29 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: files, path: out/, if-no-files-found: error }
 
+  firmware:
+    uses: ./.github/workflows/firmware.yml
+
+  firmware-image:
+    needs: firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: firmware-board, path: in }
+      - run: pipx install esptool && firmware/image.sh in Doppio-D1001-firmware.bin
+      - uses: actions/upload-artifact@v7
+        with: { name: release-firmware, path: Doppio-D1001-firmware.bin, if-no-files-found: error }
+
   publish:
     if: github.event_name == 'push'
-    needs: [app, files]
+    needs: [app, files, firmware-image]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
-        with: { path: out, merge-multiple: true }
+        with: { path: out, merge-multiple: true, pattern: "{app-*,files,release-firmware}" }
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           version="${GITHUB_REF_NAME#v}"

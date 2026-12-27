@@ -13,7 +13,7 @@ DESC = ("Doppio by vezz.io is a tiny USB dongle that makes your phone a real wir
         "for any computer or machine, and lets AI agents control it over MCP. Free app, public design files.")
 FAQ = [
     ("Can I buy one or use it today?",
-     "Not yet. The board is designed but no prototype has been made, and the firmware is still being written. The app already works with a simulated dongle, so you can try it in your browser."),
+     "Not yet. The board and its firmware are ready for a first test, but no board has been made. The app already works with a simulated dongle, so you can try it in your browser."),
     ("Which USB ports does it fit?",
      "Doppio is designed with a USB-A plug on one end and a USB-C plug on the other, so it goes straight into either port without a cable. Use one end at a time."),
     ("Why not just use a Bluetooth keyboard?",
@@ -151,7 +151,7 @@ footer{{border-top:1px solid var(--line);padding-block:32px;font-size:15px;color
 <ul class="list">
 <li><b>Ready to try</b><p>App for phone, desktop and browser, and the MCP server, both with a simulated dongle</p></li>
 <li><b>Designed</b><p>The D1001 board with USB-A and USB-C plugs, checked by software and not yet manufactured</p></li>
-<li><b>In progress</b><p>The firmware. Its logic passes tests on a computer and has not run on a board</p></li>
+<li><b>Written</b><p>The firmware. It passes its tests on a computer and an emulated chip, and has not run on a real board</p></li>
 <li><b>Next</b><p>First boards, then the App Store and Google Play</p></li>
 <li><b>Later</b><p>Your phone’s microphone and camera as USB devices, serial, storage and MIDI</p></li>
 </ul></div></section>
@@ -168,7 +168,7 @@ LLMS = f'''# Doppio by vezz.io
 > {DESC}
 
 Status on {UPDATED}: in development. The app and MCP server work with a simulated dongle. The
-circuit board is designed but not manufactured. The firmware is being written and has not run on hardware. There is nothing to buy yet.
+circuit board is designed but not manufactured. The firmware is written and tested in an emulator, and has not run on hardware. There is nothing to buy yet.
 
 Key facts:
 

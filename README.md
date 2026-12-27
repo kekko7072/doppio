@@ -19,7 +19,7 @@ Website and browser demo: [doppio.vezz.io](https://doppio.vezz.io)
 | App (iOS, Android, macOS, Windows, Linux, web) | Works against a simulated dongle |
 | MCP server (in the app and as a command) | Works against a simulated dongle |
 | Board, model D1001 | Designed, passes electrical and layout checks, **not yet manufactured** |
-| Firmware (Rust) | Logic and MCP server written and tested on a PC. The part that drives the chip is **not written yet**, so nothing works on real hardware today |
+| Firmware (Rust) | Compiles for the board. Its logic is tested on a PC, and its MCP server on an emulated ESP32-S3. USB, Bluetooth and Wi-Fi have **never run on a real board** |
 
 ## What makes it different
 
@@ -97,15 +97,16 @@ Details, first power-up and design notes: [docs/hardware.md](docs/hardware.md).
 | [`protocol/`](protocol/PROTOCOL.md) | Bluetooth protocol, the single source of truth |
 | [`profiles/`](profiles/) | Device profiles and their schema |
 | [`hardware/`](hardware/) | KiCad board, generated from one Python file |
-| [`firmware/`](firmware/) | Rust firmware (in progress) |
+| [`firmware/`](firmware/) | Rust firmware for the ESP32-S3, with the MCP server inside |
 | [`docs/`](docs/) | Hardware, architecture |
 | [`site/`](site/) | doppio.vezz.io |
+| [`brand/`](brand/) | Name, logo, colours, product look |
 
 Every folder has a `SKILL.md` with all the steps to work on it, for people and for AI agents.
 
 ## Roadmap
 
-1. Firmware: USB keyboard, then Bluetooth and pairing, then profiles, macros and log
+1. Test the firmware on the first real boards
 2. First boards tested, then store releases
 3. Phone microphone as a USB microphone
 4. Phone camera as a USB webcam (over Wi-Fi, at modest resolution: the chip is USB Full Speed)

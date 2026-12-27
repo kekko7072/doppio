@@ -9,7 +9,7 @@ Doppio is a USB dongle plugged into a host. Your tool calls become real key pres
 movement on that host. It needs no software there, so it also works in firmware menus, on
 consoles and on embedded devices.
 
-Status: the firmware is in development. Until it ships, only the simulated dongle works.
+Status: no board has been tested yet. Until then, only the simulated dongle is known to work.
 
 ## Connect
 

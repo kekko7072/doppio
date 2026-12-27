@@ -1,0 +1,103 @@
+# Doppio by vezz.io
+
+**The Universal USB.** Plug a small dongle into any computer, console or machine, and
+your phone becomes its keyboard, trackpad or gamepad. Or let your AI agent drive it over MCP.
+
+![Doppio One board](hardware/render.png)
+
+Website and browser demo: [doppio.vezz.io](https://doppio.vezz.io)
+
+> Doppio was born abroad over Christmas, fixing the settings of a machine for a company,
+> with half the parts missing and no USB keyboard in sight. My Bluetooth keyboard was no help:
+> the machine only understood USB. My phone was right there.
+
+## Status
+
+| Part | State |
+| --- | --- |
+| Protocol, profiles | Specified, with shared test vectors |
+| App (iOS, Android, macOS, Windows, Linux, web) | Works against a simulated dongle |
+| MCP server (in the app and as a command) | Works against a simulated dongle |
+| Board, "Doppio One" | Designed, passes electrical and layout checks, **not yet manufactured** |
+| Firmware | **Not written yet**, so nothing works on real hardware today |
+
+## What makes it different
+
+- **Devices are data.** Keyboard, mouse and gamepad are JSON profiles. Add your own with a
+  HID report descriptor, VID, PID and strings.
+- **Repeatable input.** Record a sequence and play it back. Playback is designed to run on
+  the dongle, so Bluetooth delays do not change the timing.
+- **You see the traffic.** Every report sent, and every report the host sends back, such as
+  the Caps Lock light.
+- **Agents can use it.** Start the MCP server in the app and hand the address and key to
+  Claude or any other MCP client. No cloud involved.
+
+```
+App or AI agent  --Bluetooth LE-->  Doppio (ESP32-S3)  --USB-->  any host
+```
+
+## Try it now, without hardware
+
+In a browser: [doppio.vezz.io/app](https://doppio.vezz.io/app/), then "Try without hardware".
+
+From source, with [Flutter](https://docs.flutter.dev/get-started/install) installed:
+
+```bash
+cd app
+flutter run
+```
+
+### Connect an AI agent
+
+In the phone or desktop app, connect to a dongle (or the simulated one), open **Agent**, and
+tap **Start MCP server**. The app shows the address, the access key, and a ready-made command:
+
+```bash
+claude mcp add --transport http doppio http://192.168.1.20:8765/mcp --header "Authorization: Bearer YOUR_KEY"
+```
+
+Without the app, [`mcp/`](mcp/) runs the same tools as a local command.
+
+## Hardware
+
+The board has 15 parts, costing about $5.22 per board at JLCPCB's small-quantity prices
+(27 December 2026), before the bare board, assembly fees, shipping and tax. Order files are in
+[`hardware/jlcpcb/`](hardware/jlcpcb/) and the guide is in [docs/hardware.md](docs/hardware.md).
+An off-the-shelf ESP32-S3 SuperMini board is the planned no-solder alternative.
+
+## Repository
+
+| Folder | Contents |
+| --- | --- |
+| [`app/`](app/) | Flutter app, with the simulated dongle and in-app MCP server |
+| [`mcp/`](mcp/) | MCP server as a command, for desktop agents and automated tests |
+| [`protocol/`](protocol/PROTOCOL.md) | Bluetooth protocol, the single source of truth |
+| [`profiles/`](profiles/) | Device profiles and their schema |
+| [`hardware/`](hardware/) | KiCad board, generated from one Python file |
+| [`firmware/`](firmware/) | ESP-IDF firmware (next) |
+| [`docs/`](docs/) | Hardware, architecture |
+| [`site/`](site/) | doppio.vezz.io |
+
+## Roadmap
+
+1. Firmware: USB keyboard, then Bluetooth and pairing, then profiles, macros and log
+2. First boards tested, then store releases
+3. Phone microphone as a USB microphone
+4. Phone camera as a USB webcam (over Wi-Fi, at modest resolution: the chip is USB Full Speed)
+5. USB serial, storage and MIDI profiles
+6. MCP server on the dongle itself, over Wi-Fi
+
+## Use it responsibly
+
+Use Doppio only on devices you own or are explicitly allowed to test.
+Pairing needs a press of the physical button, and everything is released when the link drops.
+
+## License
+
+Free for any noncommercial use, including changes, under the
+[PolyForm Noncommercial License 1.0.0](LICENSE.md). It covers the code, the firmware and the
+hardware design files. **Commercial use, including of modified versions, needs permission:**
+see [COMMERCIAL.md](COMMERCIAL.md).
+
+The source is public, but because commercial use is reserved this is "source-available",
+not "open source" as the Open Source Initiative defines it.

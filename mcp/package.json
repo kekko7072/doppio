@@ -1,0 +1,21 @@
+{
+  "name": "doppio-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Doppio: let an AI agent operate a real USB device.",
+  "license": "SEE LICENSE IN ../LICENSE.md",
+  "private": true,
+  "type": "module",
+  "bin": { "doppio-mcp": "src/main.js" },
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "optionalDependencies": {
+    "@stoprocent/noble": "^2.8.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0"
+  }
+}

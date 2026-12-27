@@ -1,0 +1,28 @@
+{
+  "$schema": "./profile.schema.json",
+  "schema": 1,
+  "id": "mouse",
+  "name": "Mouse",
+  "description": "Five-button relative mouse with a wheel.",
+  "usb": {
+    "vid": "0x1209",
+    "pid": "0x0002",
+    "release": "0x0100",
+    "manufacturer": "vezz.io",
+    "product": "Doppio Mouse",
+    "serial": "DOPPIO-DEV"
+  },
+  "interfaces": [
+    {
+      "type": "hid",
+      "bootProtocol": "mouse",
+      "outEndpoint": false,
+      "pollIntervalMs": 1,
+      "maxPacketSize": 8,
+      "reportDescriptor": "05 01 09 02 A1 01 09 01 A1 00 05 09 19 01 29 05 15 00 25 01 75 01 95 05 81 02 75 03 95 01 81 01 05 01 09 30 09 31 09 38 15 81 25 7F 75 08 95 03 81 06 C0 C0",
+      "neutralReports": [
+        "00000000"
+      ]
+    }
+  ]
+}

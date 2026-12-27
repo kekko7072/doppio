@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://doppio.vezz.io/profile.schema.json",
+  "title": "Doppio device profile",
+  "type": "object",
+  "required": ["schema", "id", "name", "usb", "interfaces"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "description": { "type": "string" },
+    "usb": {
+      "type": "object",
+      "required": ["vid", "pid", "manufacturer", "product"],
+      "additionalProperties": false,
+      "properties": {
+        "vid": { "$ref": "#/$defs/u16" },
+        "pid": { "$ref": "#/$defs/u16" },
+        "release": { "$ref": "#/$defs/u16" },
+        "manufacturer": { "type": "string" },
+        "product": { "type": "string" },
+        "serial": { "type": "string" }
+      }
+    },
+    "interfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type", "reportDescriptor", "neutralReports"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "const": "hid" },
+          "bootProtocol": { "enum": ["none", "keyboard", "mouse"] },
+          "outEndpoint": { "type": "boolean" },
+          "pollIntervalMs": { "type": "integer", "minimum": 1, "maximum": 255 },
+          "maxPacketSize": { "enum": [8, 16, 32, 64] },
+          "reportDescriptor": { "$ref": "#/$defs/hex" },
+          "neutralReports": { "type": "array", "items": { "$ref": "#/$defs/hex" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "u16": { "type": "string", "pattern": "^0x[0-9a-fA-F]{4}$" },
+    "hex": { "type": "string", "pattern": "^([0-9a-fA-F]{2}\\s*)*$" }
+  }
+}

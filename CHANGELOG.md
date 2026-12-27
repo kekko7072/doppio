@@ -7,7 +7,11 @@ Versions follow [Semantic Versioning](https://semver.org). Nothing here has been
 ### Added
 - Board model D1001: USB-A and USB-C plugs, smaller, blue
 - Firmware core in Rust: protocol, profiles, macros and an MCP server, tested on a PC
+- Skill that helps an agent order boards for someone
 - Disclaimer, acceptable use, code of conduct and security policy
+
+### Fixed
+- JLCPCB placement file: position of the module, rotation of U2 and U3
 
 ## 0.1.0 - 2026-12-27
 

@@ -41,6 +41,9 @@ battery (the host supplies power).
 regenerates the schematic, board and order files, and stops if a check fails. Autorouting can
 differ between runs, so look at the board again after each rebuild.
 
+On 27 December 2026 JLCPCB quoted $116.14 for 5 assembled boards, before shipping and tax. Most of
+that is fixed set-up cost, so more boards cost far less each.
+
 ## USB vendor and product IDs
 
 The included profiles use pid.codes' shared **test** IDs (`0x1209`, `0x0001` to `0x0003`).

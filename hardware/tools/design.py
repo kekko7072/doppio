@@ -74,3 +74,7 @@ BOARD = (LEFT, TOP, RIGHT, BOTTOM)
 ANTENNA_BOTTOM = 94.75  # no copper above this line
 CORNER = 2.0            # corner radius
 NOTCH = (LEFT + 2.03, PLUGS - 4.6, PLUGS + 4.6)  # for the USB-C plug: depth, top, bottom
+
+# JLCPCB's idea of a part's centre and zero angle can differ from KiCad's.
+# Correction for its placement file: (right mm, down mm, degrees counterclockwise). Seen in its preview.
+JLCPCB_FIX = {"U1": (0, 2.55, 0), "U2": (0, 0, -90), "U3": (0, 0, -90)}

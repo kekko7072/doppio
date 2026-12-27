@@ -8,7 +8,7 @@ import zipfile
 from collections import defaultdict
 from pathlib import Path
 
-from design import PARTS
+from design import JLCPCB_FIX, PARTS
 
 ROOT = Path(__file__).resolve().parent.parent
 PCB, OUT, TMP = ROOT / "kicad/D1001.kicad_pcb", ROOT / "jlcpcb", ROOT / "build/gerber"
@@ -50,7 +50,9 @@ def main():
         w = csv.writer(f)
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for r in rows:
-            w.writerow([r["Ref"], r["PosX"] + "mm", r["PosY"] + "mm", "Top", r["Rot"]])
+            dx, dy, turn = JLCPCB_FIX.get(r["Ref"], (0, 0, 0))
+            w.writerow([r["Ref"], f"{float(r['PosX']) + dx:.3f}mm", f"{float(r['PosY']) - dy:.3f}mm", "Top",
+                        f"{(float(r['Rot']) + turn) % 360:g}"])
 
     groups = defaultdict(list)
     for ref, p in fitted.items():

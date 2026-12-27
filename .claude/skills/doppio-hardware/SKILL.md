@@ -31,7 +31,7 @@ Goal: the simplest, cheapest board that still works reliably. Question every add
 ## Before ordering
 
 - Stock exists for every line of `bom.csv`.
-- Rotations look right in JLCPCB's preview, above all U2, U3, J1 and D1.
+- Rotations look right in JLCPCB's preview, above all U1, U2, U3, J1, J2 and D1 to D3. Put corrections in `JLCPCB_FIX`.
 - The person paying has seen the final total and said yes. Never submit payment for them.
 
 Passing the checks does not prove the board works. Say "untested" until one has been measured.

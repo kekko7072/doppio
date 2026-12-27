@@ -32,7 +32,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: apt-get update && apt-get install -y --no-install-recommends ngspice
+      - name: Tell KiCad where its own libraries are
+        run: mkdir -p ~/.config/kicad/10.0 && cp /usr/share/kicad/template/*-lib-table ~/.config/kicad/10.0/
       - run: hardware/check.sh
+      - if: failure()
+        run: cat hardware/build/*.rpt
   firmware-core:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: firmware/core } }

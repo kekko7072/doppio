@@ -14,7 +14,12 @@ Before you open one:
 ```bash
 (cd app && flutter analyze && flutter test)
 (cd mcp && npm ci && npm test)
+(cd firmware/core && cargo test)
+hardware/check.sh        # only for board changes; needs KiCad 10 and ngspice
 ```
+
+GitHub runs the same checks, compiles the firmware for the chip and starts it in an emulator. You need
+no board and no Espressif tools to contribute. Every folder has a `SKILL.md` with its steps.
 
 Protocol changes start in `protocol/PROTOCOL.md` and `protocol/vectors.json`.
 Profiles must not use a real manufacturer's VID and PID.

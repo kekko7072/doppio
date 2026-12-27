@@ -29,6 +29,7 @@ Bluetooth or Wi-Fi radio, so those are only proven on a board.
 - When a link drops, a profile changes or a macro stops, everything is released.
 - Report what ran on a PC, in the emulator and on a board separately.
 
-## Flash a board
+## Load it on a board
 
-Hold PAIR while plugging in, then: `espflash flash doppio-D1001.elf`
+Follow "Load the firmware" in `../docs/hardware.md`. To make the image from a local build, use
+`image.sh`. `emulate.sh` runs a build made with `--features emulator`.

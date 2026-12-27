@@ -27,6 +27,27 @@ Ordering steps are in the [README](../README.md#get-one-made).
 3. Power it from a current-limited USB supply and measure 3.3 V on the regulator's output (C2).
 4. Hold PAIR, plug into a computer, and look for an Espressif USB device.
 
+### Load the firmware
+
+1. Install Espressif's tool: `pipx install esptool`.
+2. Download `Doppio-D1001-firmware.bin` from the [releases](https://github.com/kekko7072/doppio/releases).
+3. Hold PAIR, plug in, let go. Run `esptool --chip esp32s3 write-flash 0 Doppio-D1001-firmware.bin`.
+4. Unplug and plug in again. The computer should now see a keyboard.
+5. Press PAIR (slow blinking), then connect in the app.
+
+This also erases paired phones and Wi-Fi settings.
+
+### First tests on a real board
+
+Nobody has done these yet. Please report results in an issue, including what works.
+
+- The host lists a keyboard, and typing in the app arrives. Try both plugs, one at a time.
+- A phone cannot connect without PAIR, and can reconnect after a power cut.
+- Hold a key in the app and switch the phone's Bluetooth off: the key is released on the host.
+- Change profile ten times in a row. Play a sequence. Switch Caps Lock and see it in the app.
+- Turn on the agent server in the dongle while the app is connected, and use both for ten minutes.
+- Hold PAIR for 5 seconds: fast blinking, and the phone has to pair again.
+
 ### Checks
 
 `hardware/build.sh` stops if any of these fails:

@@ -8,9 +8,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 trap 'kill "${qemu:-}" 2>/dev/null || true; rm -rf "$work"' EXIT
 
-esptool --chip esp32s3 elf2image --flash-mode dio --flash-size 8MB -o "$work/app.bin" "$dir/doppio-dongle"
-esptool --chip esp32s3 merge-bin --pad-to-size 8MB -o "$work/flash.bin" \
-  0x0 "$dir/bootloader.bin" 0x8000 "$dir/partition-table.bin" 0x10000 "$work/app.bin"
+PAD=8MB "$root/firmware/image.sh" "$dir" "$work/flash.bin"
 
 qemu-system-xtensa -M esp32s3 -nographic -no-reboot \
   -drive "file=$work/flash.bin,if=mtd,format=raw" \

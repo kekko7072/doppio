@@ -3,7 +3,8 @@
 This file is the single source of truth for the firmware and the app. Byte-exact
 examples live in [`vectors.json`](vectors.json); every implementation must pass them.
 
-Status: implemented in the app and its simulated dongle. Not yet implemented in firmware.
+Status: implemented in the app, its simulated dongle and the firmware. The firmware's Bluetooth part
+has not run on a real board yet.
 
 ## Transport
 
@@ -20,7 +21,7 @@ iOS can trigger pairing with an encrypted read.
 
 - LE Secure Connections with bonding. Legacy pairing is refused.
 - The dongle accepts a new bond only within 60 seconds of a short press of its button.
-- Holding the button for 5 seconds erases every bond.
+- Holding the button for 5 seconds erases every bond, the Wi-Fi settings and the agent key.
 - The dongle has no display, so it uses "Just Works" association. The button press stops
   strangers from pairing at will, but does not protect against an active
   man-in-the-middle present during that 60-second window.
@@ -63,6 +64,8 @@ All integers are little-endian.
 | `0x06` | MACRO_PLAY | slot u8, repeat u16 (0 = until stopped) | none |
 | `0x07` | MACRO_STOP | none | none |
 | `0x08` | STATUS_GET | none | same as the STATUS event |
+| `0x09` | AGENT_SET | see below | none |
+| `0x0A` | AGENT_GET | none | see below |
 
 A macro step is: delay before sending in microseconds u32, interface u8, report length u8,
 report bytes. Macros run on the dongle's own timer, so radio latency does not affect timing.
@@ -70,6 +73,20 @@ report bytes. Macros run on the dongle's own timer, so radio latency does not af
 PROFILE_SET validates first. If the profile is invalid the current one stays active. If it is
 valid the dongle stops macros, sends neutral reports, detaches from USB, then attaches again
 with the new descriptors.
+
+### Agent server on the dongle
+
+The dongle can run an MCP server on the local Wi-Fi network, so an agent can use it without the phone.
+It is off until the app turns it on. A dongle without this feature answers UNSUPPORTED.
+
+AGENT_SET payload: `0` turns it off and erases the network and the key. `1` turns it on with the
+stored network. `1`, Wi-Fi name, password (each length u8 + UTF-8) stores the network first; the name
+has 1 to 32 bytes, the password 8 to 63, or 0 for an open network.
+
+AGENT_GET response: state u8 (0 off, 1 connecting, 2 ready, 3 failed), IPv4 address 4 bytes, port u16,
+key (length u8 + ASCII). The app asks again while the state is 1. The server answers at
+`http://<address>:<port>/mcp` with `Authorization: Bearer <key>`. A new key is made each time the
+server is turned on after having been off.
 
 ### Messages from the dongle
 
@@ -81,6 +98,8 @@ with the new descriptors.
 | `0x92` | HOST_REPORT | dongle time in microseconds u32, interface u8, report |
 | `0x93` | ERROR | status u8 |
 
+The dongle drops REPORT_SENT and HOST_REPORT messages when the radio cannot keep up. Input is never dropped.
+
 USB states: 0 detached, 1 attached, 2 configured, 3 suspended.
 
 ### Status codes
@@ -90,7 +109,7 @@ USB states: 0 detached, 1 attached, 2 configured, 3 suspended.
 
 ## Binary profile
 
-The app compiles the JSON profile to this form, so the firmware needs no JSON parser.
+The app compiles the JSON profile to this form, which is smaller and faster to send.
 
 | Field | Size |
 | --- | --- |

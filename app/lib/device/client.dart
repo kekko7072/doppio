@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/agent_access.dart';
 import '../core/bytes.dart';
 import '../core/macro.dart';
 import '../core/profile.dart';
@@ -9,7 +10,8 @@ import '../core/protocol.dart';
 import 'link.dart';
 
 class DongleException implements Exception {
-  DongleException(this.message);
+  DongleException(this.message, [this.status]);
+  final Status? status;
   final String message;
   @override
   String toString() => message;
@@ -134,6 +136,18 @@ class DongleClient extends ChangeNotifier {
   Future<void> stopMacro() => _request(Msg.macroStop);
   Future<void> disconnect() => _link.close();
 
+  /// The MCP server inside the dongle, or null if this dongle has none.
+  Future<DongleAgent?> dongleAgent() async {
+    try {
+      return DongleAgent.decode(await _request(Msg.agentGet));
+    } on DongleException catch (e) {
+      if (e.status == Status.unsupported) return null;
+      rethrow;
+    }
+  }
+
+  Future<void> setDongleAgent(List<int> payload) => _request(Msg.agentSet, payload);
+
   void clearLog() {
     log.clear();
     notifyListeners();
@@ -163,7 +177,7 @@ class DongleClient extends ChangeNotifier {
           if (pending == null) return;
           status == Status.ok
               ? pending.complete(r.rest())
-              : pending.completeError(DongleException(status.message));
+              : pending.completeError(DongleException(status.message, status));
         case Msg.status:
           _applyStatus(f.payload);
         case Msg.reportSent:

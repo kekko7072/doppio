@@ -97,9 +97,10 @@ Details, first power-up and design notes: [docs/hardware.md](docs/hardware.md).
 | [`protocol/`](protocol/PROTOCOL.md) | Bluetooth protocol, the single source of truth |
 | [`profiles/`](profiles/) | Device profiles and their schema |
 | [`hardware/`](hardware/) | KiCad board, generated from one Python file |
-| [`firmware/`](firmware/) | Rust firmware (in progress) |
+| [`firmware/`](firmware/) | Rust firmware for the ESP32-S3, with the MCP server inside |
 | [`docs/`](docs/) | Hardware, architecture |
 | [`site/`](site/) | doppio.vezz.io |
+| [`brand/`](brand/) | Name, logo, colours, product look |
 
 Every folder has a `SKILL.md` with all the steps to work on it, for people and for AI agents.
 

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:mcp_dart/mcp_dart.dart';
 
+import '../core/agent_access.dart';
 import '../core/bytes.dart';
 import '../core/keymap.dart';
 import '../core/macro.dart';
@@ -28,19 +29,7 @@ class AgentServer {
 
   String get url => 'http://${_hosts.first}:${_http.boundPort}/mcp';
 
-  /// Settings block understood by most MCP clients.
-  String get configJson => const JsonEncoder.withIndent('  ').convert({
-        'mcpServers': {
-          'doppio': {
-            'type': 'http',
-            'url': url,
-            'headers': {'Authorization': 'Bearer $token'},
-          },
-        },
-      });
-
-  String get claudeCommand =>
-      'claude mcp add --transport http doppio $url --header "Authorization: Bearer $token"';
+  AgentAccess get access => AgentAccess(url, token);
 
   static Future<AgentServer> start(
     DongleClient client,

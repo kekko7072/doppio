@@ -21,6 +21,8 @@ abstract final class Msg {
   static const macroPlay = 0x06;
   static const macroStop = 0x07;
   static const statusGet = 0x08;
+  static const agentSet = 0x09;
+  static const agentGet = 0x0A;
   static const response = 0x80;
   static const status = 0x90;
   static const reportSent = 0x91;

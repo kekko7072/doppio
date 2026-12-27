@@ -100,11 +100,16 @@ void main() {
       await tester.pump();
       expect(sent(), hasLength(fix.packets.length));
       expect(find.text('1.00000, 2.00000'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1200));
+      await tester.pump();
+      expect(sent(), hasLength(2 * fix.packets.length)); // repeated while standing still
       phone.fixes.addError(StateError('Allow location for Doppio in the settings'));
       await tester.pump();
       await tester.pump();
       expect(find.text('Share my position'), findsOneWidget);
       expect(find.text('Allow location for Doppio in the settings'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      expect(sent(), hasLength(2 * fix.packets.length));
       await client.disconnect();
     });
 

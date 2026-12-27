@@ -180,7 +180,7 @@ class _DeviceSwitch extends StatelessWidget implements PreferredSizeWidget {
           children: [
             for (final p in [...library.builtIn, ...library.custom])
               Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.only(right: 6),
                 child: _pill(p.name, p.id == client.profile?.id, () {
                   client.setProfile(p).catchError(onError);
                 }),
@@ -194,8 +194,9 @@ class _DeviceSwitch extends StatelessWidget implements PreferredSizeWidget {
         selected: chosen,
         child: TextButton(
           style: TextButton.styleFrom(
-            minimumSize: const Size(64, 44),
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            minimumSize: const Size(48, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 13),
+            textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: -.2),
             shape: const StadiumBorder(),
             backgroundColor: chosen ? Colors.white : Colors.white.withValues(alpha: .14),
             foregroundColor: chosen ? Brand.blue : Colors.white,

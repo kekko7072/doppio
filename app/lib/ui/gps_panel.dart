@@ -18,9 +18,19 @@ class GpsPanel extends StatefulWidget {
 
 class _GpsPanelState extends State<GpsPanel> {
   StreamSubscription<Fix>? _sharing;
+  Timer? _repeat;
   Fix? _last;
 
+  /// Receivers report every second, also when they do not move. A repeated position
+  /// keeps its own time, so the other device can tell how old it is.
+  void _send() {
+    _repeat?.cancel();
+    if (widget.client.ready) _last?.packets.forEach(widget.client.input);
+    _repeat = Timer(const Duration(milliseconds: 1100), _send);
+  }
+
   void _stop() {
+    _repeat?.cancel();
     _sharing?.cancel();
     setState(() => _sharing = _last = null);
   }
@@ -28,7 +38,7 @@ class _GpsPanelState extends State<GpsPanel> {
   void _start() => setState(() {
         _sharing = Phone.instance.position().listen((fix) {
           setState(() => _last = fix);
-          if (widget.client.ready) fix.packets.forEach(widget.client.input);
+          _send();
         }, onError: (Object e) {
           if (!mounted) return;
           _stop();
@@ -38,6 +48,7 @@ class _GpsPanelState extends State<GpsPanel> {
 
   @override
   void dispose() {
+    _repeat?.cancel();
     _sharing?.cancel();
     super.dispose();
   }

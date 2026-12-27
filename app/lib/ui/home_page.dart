@@ -10,6 +10,7 @@ import 'control_tab.dart';
 import 'log_tab.dart';
 import 'macros_tab.dart';
 import 'profiles_tab.dart';
+import 'theme.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.client, required this.library});
@@ -43,6 +44,21 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _open(String title, WidgetBuilder body) => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (context) => Scaffold(appBar: AppBar(title: Text(title)), body: SafeArea(child: body(context))),
+      ));
+
+  Future<void> _moreDevices() async {
+    await _open(
+      'Devices',
+      (_) => ListenableBuilder(
+        listenable: widget.client,
+        builder: (_, _) => ProfilesTab(client: widget.client, library: widget.library),
+      ),
+    );
+    if (mounted) setState(() {}); // a custom device may be new or gone
+  }
+
   @override
   void initState() {
     super.initState();
@@ -71,17 +87,17 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           final c = widget.client;
           return Scaffold(
             appBar: AppBar(
-              title: Text(c.profile?.name ?? 'No profile'),
+              titleSpacing: 0,
+              title: const Row(children: [Mark(height: 18), SizedBox(width: 10), Text('Doppio')]),
               actions: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 16),
-                  child: Row(children: [
-                    Icon(c.ready ? Icons.usb : Icons.usb_off, size: 18, color: c.ready ? Colors.green : Colors.orange),
-                    const SizedBox(width: 6),
-                    Text(!c.connected ? 'Disconnected' : c.usb == UsbState.configured ? 'Ready' : 'USB ${c.usb.name}'),
-                  ]),
+                _Status(client: c),
+                IconButton(
+                  tooltip: 'Log',
+                  icon: const Icon(Icons.receipt_long_outlined),
+                  onPressed: () => _open('Log', (_) => ListenableBuilder(listenable: c, builder: (_, _) => LogTab(client: c))),
                 ),
               ],
+              bottom: _tab == 0 ? _DeviceSwitch(client: c, library: widget.library, onError: (e) => showError(context, e), onMore: _moreDevices) : null,
             ),
             body: SafeArea(
               child: Column(children: [
@@ -93,15 +109,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 Expanded(
                   child: switch (_tab) {
                     0 => ControlTab(client: c),
-                    1 => ProfilesTab(client: c, library: widget.library),
-                    2 => MacrosTab(client: c, library: widget.library),
-                    3 => AgentTab(
+                    1 => MacrosTab(client: c, library: widget.library),
+                    _ => AgentTab(
                         client: widget.client,
                         server: _agent,
                         busy: _agentBusy,
                         onToggle: c.connected || _agent != null ? _toggleAgent : null,
                       ),
-                    _ => LogTab(client: c),
                   },
                 ),
               ]),
@@ -110,14 +124,85 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               selectedIndex: _tab,
               onDestinationSelected: (i) => setState(() => _tab = i),
               destinations: const [
-                NavigationDestination(icon: Icon(Icons.gamepad_outlined), label: 'Control'),
-                NavigationDestination(icon: Icon(Icons.usb), label: 'Profiles'),
-                NavigationDestination(icon: Icon(Icons.fiber_manual_record_outlined), label: 'Macros'),
+                NavigationDestination(icon: Icon(Icons.keyboard_outlined), label: 'Control'),
+                NavigationDestination(icon: Icon(Icons.replay), label: 'Sequences'),
                 NavigationDestination(icon: Icon(Icons.smart_toy_outlined), label: 'Agent'),
-                NavigationDestination(icon: Icon(Icons.list), label: 'Log'),
               ],
             ),
           );
         },
+      );
+}
+
+class _Status extends StatelessWidget {
+  const _Status({required this.client});
+  final DongleClient client;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = client;
+    return Row(children: [
+      Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: c.ready ? Brand.connected : null,
+          border: Border.all(color: Colors.white, width: 1.5),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Text(
+        !c.connected ? 'Disconnected' : c.usb == UsbState.configured ? 'Ready' : 'USB ${c.usb.name}',
+        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+      ),
+    ]);
+  }
+}
+
+/// What the host sees, one tap away while controlling it.
+class _DeviceSwitch extends StatelessWidget implements PreferredSizeWidget {
+  const _DeviceSwitch({required this.client, required this.library, required this.onError, required this.onMore});
+  final DongleClient client;
+  final Library library;
+  final ValueChanged<Object> onError;
+  final VoidCallback onMore;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(60);
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 60,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          children: [
+            for (final p in [...library.builtIn, ...library.custom])
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: _pill(p.name, p.id == client.profile?.id, () {
+                  client.setProfile(p).catchError(onError);
+                }),
+              ),
+            IconButton(tooltip: 'More devices', color: Colors.white, icon: const Icon(Icons.add), onPressed: onMore),
+          ],
+        ),
+      );
+
+  Widget _pill(String name, bool chosen, VoidCallback choose) => Semantics(
+        selected: chosen,
+        child: TextButton(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(48, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 13),
+            textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: -.2),
+            shape: const StadiumBorder(),
+            backgroundColor: chosen ? Colors.white : Colors.white.withValues(alpha: .14),
+            foregroundColor: chosen ? Brand.blue : Colors.white,
+          ),
+          onPressed: chosen || !client.connected ? () {} : choose,
+          child: Text(name),
+        ),
       );
 }

@@ -1,7 +1,7 @@
 # Doppio by vezz.io
 
 **The Universal USB.** Plug a small dongle into any computer, console or machine, and
-your phone becomes its keyboard, trackpad or gamepad. Or let your AI agent drive it over MCP.
+your phone becomes its keyboard, trackpad, gamepad or GPS receiver. Or let your AI agent drive it over MCP.
 
 ![The Doppio D1001 board](hardware/render.png)
 
@@ -23,7 +23,7 @@ Website and browser demo: [doppio.vezz.io](https://doppio.vezz.io)
 
 ## What makes it different
 
-- **Devices are data.** Keyboard, mouse and gamepad are JSON profiles. Add your own with a
+- **Devices are data.** Keyboard, mouse, gamepad and GPS are JSON profiles. Add your own with a
   HID report descriptor, VID, PID and strings.
 - **Repeatable input.** Record a sequence and play it back. Playback is designed to run on
   the dongle, so Bluetooth delays do not change the timing.
@@ -109,9 +109,7 @@ Every folder has a `SKILL.md` with all the steps to work on it, for people and f
 1. Test the firmware on the first real boards
 2. First boards tested, then store releases
 3. Phone microphone as a USB microphone
-4. Phone camera as a USB webcam (over Wi-Fi, at modest resolution: the chip is USB Full Speed)
-5. USB serial, storage and MIDI profiles
-6. MCP server on the dongle itself, over Wi-Fi
+4. USB storage and MIDI profiles
 
 ## Use it responsibly
 

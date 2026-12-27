@@ -47,7 +47,7 @@ export function parseLayout(d) {
 }
 
 export const accepts = (layout, report) =>
-  report.length > 0 && layout.input.get(layout.usesIds ? report[0] : 0) === report.length;
+  report.length > 0 && (layout.serial ? report.length <= MAX_REPORT : layout.input.get(layout.usesIds ? report[0] : 0) === report.length);
 
 /** Validates a JSON profile and adds the compiled form the dongle understands. */
 export function compileProfile(json) {
@@ -66,7 +66,9 @@ export function compileProfile(json) {
     check(b.length <= MAX_STRING, `${key} is over ${MAX_STRING} bytes`);
     return short(b);
   };
+  check(json.interfaces.length === 1 || !json.interfaces.some((i) => i.type === 'serial'), 'A serial port must be the only interface');
   const interfaces = json.interfaces.map((i) => {
+    if (i.type === 'serial') return { boot: 0, layout: { serial: true }, neutral: [], outEndpoint: true, encoded: Buffer.from([2, 0, 0]) };
     check(i.type === 'hid', `Interface type "${i.type}" is not supported yet`);
     const descriptor = fromHex(i.reportDescriptor), neutral = i.neutralReports.map(fromHex);
     const layout = parseLayout(descriptor);

@@ -1,0 +1,20 @@
+{
+  "$schema": "./profile.schema.json",
+  "schema": 1,
+  "id": "gps",
+  "name": "GPS",
+  "description": "USB GPS receiver: a serial port that sends the phone's position as NMEA 0183.",
+  "usb": {
+    "vid": "0x1209",
+    "pid": "0x0005",
+    "release": "0x0100",
+    "manufacturer": "vezz.io",
+    "product": "Doppio GPS",
+    "serial": "DOPPIO-DEV"
+  },
+  "interfaces": [
+    {
+      "type": "serial"
+    }
+  ]
+}

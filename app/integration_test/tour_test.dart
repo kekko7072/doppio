@@ -24,8 +24,7 @@ void main() {
     await tester.tap(find.text('Type it'));
     await settle();
     for (final name in ['Mouse', 'Gamepad']) {
-      await tab('Profiles');
-      await tester.tap(find.text(name));
+      await tester.tap(find.text(name)); // the switch in the top bar
       await settle();
       await tab('Control');
       expect(tester.takeException(), isNull);
@@ -34,7 +33,8 @@ void main() {
     await tester.tap(find.text('Start MCP server'));
     await settle();
     expect(find.textContaining('/mcp'), findsWidgets);
-    await tab('Log');
+    await tester.tap(find.byTooltip('Log'));
+    await settle();
     expect(find.textContaining('device → host'), findsWidgets);
   });
 }

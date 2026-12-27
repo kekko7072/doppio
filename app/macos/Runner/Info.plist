@@ -34,5 +34,9 @@
 	<string>Doppio uses the local network so an AI agent you choose can reach the MCP server in this app.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSLocationUsageDescription</key>
+	<string>Doppio uses your position only while you share it with your dongle as a USB GPS receiver.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Doppio uses your position only while you share it with your dongle as a USB GPS receiver.</string>
 </dict>
 </plist>

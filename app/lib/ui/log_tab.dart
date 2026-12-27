@@ -22,17 +22,21 @@ class LogTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return Column(children: [
-      Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+        child: Row(children: [
+        const Spacer(),
         TextButton(
           onPressed: () => Clipboard.setData(ClipboardData(text: client.log.map(_line).join('\n'))),
           child: const Text('Copy'),
         ),
         TextButton(onPressed: client.clearLog, child: const Text('Clear')),
       ]),
+      ),
       Expanded(
         child: ListView.builder(
           reverse: true,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           itemCount: client.log.length,
           itemBuilder: (_, i) {
             final e = client.log[client.log.length - 1 - i];

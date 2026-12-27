@@ -26,10 +26,11 @@ pub struct Mcp<P: Port, H: Host<P>> {
     port: PhantomData<fn(P)>,
 }
 
-const BUILT_IN: [&str; 3] = [
+const BUILT_IN: [&str; 4] = [
     include_str!("../../../profiles/keyboard.json"),
     include_str!("../../../profiles/mouse.json"),
     include_str!("../../../profiles/gamepad.json"),
+    include_str!("../../../profiles/gps.json"),
 ];
 
 /// What the host sees when the dongle is plugged in, before any app connects.

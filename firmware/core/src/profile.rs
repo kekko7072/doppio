@@ -5,9 +5,11 @@ use serde_json::Value;
 const MAX_IN: usize = 4;
 const MAX_ENDPOINTS: usize = 6;
 
-/// One USB HID interface.
+/// One function of the device: USB HID, or a serial port.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Face {
+    /// A serial port (USB CDC). The other fields are unused.
+    pub serial: bool,
     pub boot: u8,
     pub out_endpoint: bool,
     pub poll_ms: u8,
@@ -30,7 +32,14 @@ pub struct Profile {
 }
 
 impl Face {
+    fn serial() -> Self {
+        Face { serial: true, boot: 0, out_endpoint: true, poll_ms: 0, packet: 64, descriptor: vec![], neutral: vec![], uses_ids: false, input_len: vec![] }
+    }
+
     pub fn accepts(&self, report: &[u8]) -> bool {
+        if self.serial {
+            return (1..=MAX_REPORT).contains(&report.len());
+        }
         let id = if self.uses_ids { report.first().copied().unwrap_or(0) } else { 0 };
         !report.is_empty() && self.input_len[id as usize] as usize == report.len()
     }
@@ -124,7 +133,7 @@ impl Face {
         if !r.0.is_empty() {
             return None;
         }
-        Face { boot, out_endpoint: flags & 1 != 0, poll_ms, packet, descriptor, neutral, uses_ids: false, input_len: vec![] }
+        Face { serial: false, boot, out_endpoint: flags & 1 != 0, poll_ms, packet, descriptor, neutral, uses_ids: false, input_len: vec![] }
             .checked()
     }
 }
@@ -134,11 +143,18 @@ impl Profile {
         if self.faces.is_empty() || self.text.iter().any(|t| t.len() > 63) {
             return Err(Status::BadProfile);
         }
+        if self.is_serial() && self.faces.len() > 1 {
+            return Err(Status::BadProfile);
+        }
         let outs = self.faces.iter().filter(|f| f.out_endpoint).count();
         if self.faces.len() > MAX_IN || self.faces.len() + outs > MAX_ENDPOINTS {
             return Err(Status::TooManyEndpoints);
         }
         Ok(self)
+    }
+
+    pub fn is_serial(&self) -> bool {
+        self.faces.iter().any(|f| f.serial)
     }
 
     /// Reads the binary form the app sends.
@@ -156,7 +172,11 @@ impl Profile {
                 let kind = r.u8()?;
                 let n = r.u16()?;
                 let body = r.bytes(n as usize)?;
-                faces.push((kind == 1).then(|| Face::decode(body))??);
+                faces.push(match kind {
+                    1 => Face::decode(body)?,
+                    2 if body.is_empty() => Face::serial(),
+                    _ => return None,
+                });
             }
             r.0.is_empty().then_some(Profile { vid, pid, release, text, faces })
         };
@@ -173,8 +193,12 @@ impl Profile {
             };
             let text = |key: &str| usb[key].as_str().map(String::from);
             let faces = j["interfaces"].as_array()?.iter().map(|i| {
+                if i["type"] == "serial" {
+                    return Some(Face::serial());
+                }
                 let small = |key: &str, default: u64| i.get(key).map_or(Some(default), Value::as_u64)?.try_into().ok();
                 Face {
+                    serial: false,
                     boot: ["none", "keyboard", "mouse"].iter().position(|b| *b == i["bootProtocol"].as_str().unwrap_or("none"))? as u8,
                     out_endpoint: i["outEndpoint"].as_bool().unwrap_or(false),
                     poll_ms: small("pollIntervalMs", 8)?,
@@ -206,13 +230,28 @@ impl Profile {
     pub fn device_descriptor(&self) -> Vec<u8> {
         let [v, p, r] = [self.vid, self.pid, self.release].map(u16::to_le_bytes);
         let serial = if self.text[2].is_empty() { 0 } else { 3 };
-        vec![18, 1, 0, 2, 0, 0, 0, 64, v[0], v[1], p[0], p[1], r[0], r[1], 1, 2, serial, 1]
+        // Class 2 lets every system use its own serial driver.
+        let class = if self.is_serial() { 2 } else { 0 };
+        vec![18, 1, 0, 2, class, 0, 0, 64, v[0], v[1], p[0], p[1], r[0], r[1], 1, 2, serial, 1]
     }
 
     pub fn config_descriptor(&self) -> Vec<u8> {
         // Bus powered, 500 mA: the radio needs short peaks far above the 100 mA default.
-        let mut d = vec![9, 2, 0, 0, self.faces.len() as u8, 1, 0, 0x80, 250];
+        let count = if self.is_serial() { 2 } else { self.faces.len() as u8 };
+        let mut d = vec![9, 2, 0, 0, count, 1, 0, 0x80, 250];
         for (i, f) in (0u8..).zip(&self.faces) {
+            if f.serial {
+                d.extend([9, 4, 0, 0, 1, 2, 2, 0, 0]); // control interface, abstract control model
+                d.extend([5, 0x24, 0, 0x20, 1]); // CDC 1.20
+                d.extend([5, 0x24, 1, 0, 1]); // no call management; data on interface 1
+                d.extend([4, 0x24, 2, 2]); // line coding and line state
+                d.extend([5, 0x24, 6, 0, 1]); // union of interfaces 0 and 1
+                d.extend([7, 5, 0x81, 3, 8, 0, 16]); // interrupt IN
+                d.extend([9, 4, 1, 0, 2, 10, 0, 0, 0]); // data interface
+                d.extend([7, 5, 0x02, 2, 64, 0, 0]); // bulk OUT
+                d.extend([7, 5, 0x82, 2, 64, 0, 0]); // bulk IN
+                continue;
+            }
             let n = (f.descriptor.len() as u16).to_le_bytes();
             d.extend([9, 4, i, 0, 1 + f.out_endpoint as u8, 3, (f.boot != 0) as u8, f.boot, 0]); // interface
             d.extend([9, 0x21, 0x11, 0x01, 0, 1, 0x22, n[0], n[1]]); // HID 1.11

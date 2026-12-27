@@ -9,7 +9,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final library = (await tester.runAsync(Library.load))!;
     await tester.pumpWidget(DoppioApp(library: library));
-    expect(find.text('The Universal USB'), findsOneWidget);
+    expect(find.text('The universal USB'), findsOneWidget);
 
     await tester.tap(find.text('Try without hardware'));
     await tester.pump();
@@ -22,7 +22,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
 
-    await tab('Macros');
+    await tab('Sequences');
     await tester.tap(find.text('Record'));
     await tester.pump();
     await tab('Control');
@@ -32,22 +32,27 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 15));
     }
-    await tab('Macros');
+    await tab('Sequences');
     await tester.tap(find.textContaining('Stop recording'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(library.macros.single.steps, hasLength(4));
 
+    await tab('Control');
     for (final name in ['Mouse', 'Gamepad']) {
-      await tab('Profiles');
-      await tester.tap(find.text(name));
+      await tester.tap(find.text(name)); // the switch in the top bar
       await tester.pump(const Duration(seconds: 1));
       await tab('Control');
       expect(tester.takeException(), isNull);
     }
     expect(find.text('Left stick'), findsOneWidget);
-    await tab('Log');
+    await tester.tap(find.byTooltip('Log'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('device → host'), findsWidgets);
 
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.byType(BackButton));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));

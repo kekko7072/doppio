@@ -9,13 +9,13 @@ Key facts:
 
 - Made by Francesco Vezzani (https://vezz.io). Tagline: The Universal USB.
 - How it works: app or AI agent -> Bluetooth LE -> ESP32-S3 dongle -> USB -> any host. The host needs no software.
-- Built-in devices: keyboard, mouse/trackpad, gamepad. Custom USB HID devices are JSON profiles.
+- Built-in devices: keyboard, mouse/trackpad, gamepad, GPS receiver (serial port, NMEA 0183). Custom USB HID devices and serial ports are JSON profiles.
 - App: iOS, Android, macOS, Windows, Linux and web, from one Flutter codebase. Not in the app stores yet.
 - AI agents: the app runs an MCP server on the local network, protected by an access key.
 - Hardware: model D1001, USB-A plug on one end and USB-C plug on the other. 17 parts, about $5.55 in parts per board at JLCPCB small-quantity prices on 27 December 2026,
   before the bare board, assembly, shipping and tax.
 - License: PolyForm Noncommercial 1.0.0. Free for noncommercial use, including changes. Commercial use needs permission.
-- Planned: phone microphone and camera as USB devices, serial, storage, MIDI.
+- Planned: phone microphone as a USB microphone, storage, MIDI.
 
 ## Docs
 
@@ -61,7 +61,7 @@ The app and all the design files are free for noncommercial use, and you can cha
 
 ### Will it use my phone's microphone and camera?
 
-That is on the roadmap: first the microphone as a USB microphone, then the camera as a webcam. The chip's USB speed limits video to a modest resolution.
+The camera scans QR codes and barcodes and types them. The microphone works through your phone keyboard's dictation; a real USB microphone is planned. A webcam is not planned.
 
 ### Is it safe?
 

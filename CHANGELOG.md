@@ -4,6 +4,20 @@ Versions follow [Semantic Versioning](https://semver.org). Nothing here has been
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-27
+
+The app gets its own look and uses more of the phone. Still not tested on real hardware.
+
+### Added
+- Point with the phone: hold a button and turn the phone to move the pointer
+- Steer the gamepad's left stick by tilting the phone
+- Scan a QR code or barcode, check the text, then type it
+- GPS: the other device sees a USB GPS receiver with the phone's position
+- Serial ports in custom profiles (`"type": "serial"`)
+
+### Changed
+- App redesigned to match the website, with three tabs instead of five. Switch device from the top bar
+
 ## 0.3.0 - 2026-12-27
 
 The first firmware for the board. It has run only on an emulated chip, without USB or Bluetooth.

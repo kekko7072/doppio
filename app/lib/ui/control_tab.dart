@@ -5,8 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/bytes.dart';
 import '../core/keymap.dart';
+import '../core/profile.dart' show SerialLayout;
 import '../device/client.dart';
+import '../device/phone.dart';
 import 'connect_page.dart' show showError;
+import 'gps_panel.dart';
+import 'scan_page.dart';
+import 'theme.dart';
 
 class ControlTab extends StatelessWidget {
   const ControlTab({super.key, required this.client});
@@ -18,14 +23,18 @@ class ControlTab extends StatelessWidget {
         'keyboard' => KeyboardPanel(client: client),
         'mouse' => MousePanel(client: client),
         'gamepad' => GamepadPanel(client: client),
+        'gps' => GpsPanel(client: client),
         final id => RawPanel(key: ValueKey(id), client: client),
       };
 }
 
 /// A button that reports press and release separately, so keys can be held.
 class HoldButton extends StatefulWidget {
-  const HoldButton({super.key, required this.label, required this.onChanged, this.round = false});
+  const HoldButton({super.key, required this.label, required this.onChanged, this.round = false, this.latched = false});
   final String label;
+
+  /// Shown as pressed although no finger is on it.
+  final bool latched;
   final ValueChanged<bool> onChanged;
   final bool round;
   @override
@@ -49,7 +58,7 @@ class _HoldButtonState extends State<HoldButton> {
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
+    final c = Theme.of(context).colorScheme, lit = _down || widget.latched;
     return Semantics(
       button: true,
       label: widget.label,
@@ -58,15 +67,22 @@ class _HoldButtonState extends State<HoldButton> {
         onPointerUp: (_) => _set(false),
         onPointerCancel: (_) => _set(false),
         child: Container(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          height: 52,
+          constraints: const BoxConstraints(minWidth: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: _down ? c.primary : c.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(widget.round ? 24 : 10),
+            color: lit ? c.primary : c.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(widget.round ? 26 : 14),
           ),
           child: ExcludeSemantics(
-            child: Text(widget.label, style: TextStyle(color: _down ? c.onPrimary : c.onSurface)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                widget.label,
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: lit ? c.onPrimary : c.onSurface),
+              ),
+            ),
           ),
         ),
       ),
@@ -83,12 +99,13 @@ class KeyboardPanel extends StatefulWidget {
 
 class _KeyboardPanelState extends State<KeyboardPanel> {
   static const _mods = {'Ctrl': Mod.ctrl, 'Shift': Mod.shift, 'Alt': Mod.alt, 'Win / ⌘': Mod.gui};
-  static final _keys = {
-    'Esc': HidKey.escape, 'Tab': HidKey.tab, 'Caps': HidKey.capsLock, 'Space': HidKey.space,
-    'Enter': HidKey.enter, 'Backspace': HidKey.backspace, 'Delete': HidKey.delete,
-    '←': HidKey.left, '↑': HidKey.up, '↓': HidKey.down, '→': HidKey.right,
-    for (var i = 0; i < 12; i++) 'F${i + 1}': 0x3A + i,
-  };
+  /// Rows of keys: label, code and relative width.
+  static final _rows = <List<(String, int, int)>>[
+    [('Esc', HidKey.escape, 2), ('Tab', HidKey.tab, 2), ('Caps', HidKey.capsLock, 2), ('Delete', HidKey.delete, 2)],
+    [('Space', HidKey.space, 4), ('Backspace', HidKey.backspace, 2), ('Enter', HidKey.enter, 2)],
+    [('←', HidKey.left, 2), ('↑', HidKey.up, 2), ('↓', HidKey.down, 2), ('→', HidKey.right, 2)],
+    for (final first in [0, 6]) [for (var i = first; i < first + 6; i++) ('F${i + 1}', 0x3A + i, 1)],
+  ];
   final _text = TextEditingController();
   final _held = <int>{};
   int _mod = 0;
@@ -102,6 +119,12 @@ class _KeyboardPanelState extends State<KeyboardPanel> {
   }
 
   void _send() => widget.client.input(keyboardReport(_mod, _held));
+
+  /// The scanned text waits in the box: nothing is typed before the person has seen it.
+  Future<void> _scan() async {
+    final text = await Navigator.of(context).push(MaterialPageRoute<String>(builder: (_) => const ScanPage()));
+    if (text != null && mounted) _text.text = text;
+  }
 
   Future<void> _type() async {
     final text = _text.text;
@@ -123,59 +146,79 @@ class _KeyboardPanelState extends State<KeyboardPanel> {
   @override
   Widget build(BuildContext context) {
     final leds = widget.client.hostReports[0]?.firstOrNull ?? 0;
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    final t = Theme.of(context).textTheme, c = Theme.of(context).colorScheme;
+    return PageList(children: [
       TextField(
         controller: _text,
         minLines: 2,
         maxLines: 5,
         autocorrect: false,
         enableSuggestions: false,
-        decoration: const InputDecoration(
-          labelText: 'Text to type on the host',
-          helperText: 'The host must use a US keyboard layout',
-          border: OutlineInputBorder(),
+        decoration: InputDecoration(
+          hintText: Phone.instance.isPhone ? 'Write, dictate, paste or scan' : 'Write or paste',
+          suffixIcon: Phone.instance.isPhone
+              ? IconButton(tooltip: 'Scan a code', icon: const Icon(Icons.qr_code_scanner), onPressed: _scan)
+              : null,
         ),
       ),
-      const SizedBox(height: 8),
-      FilledButton(
-        onPressed: _typing ? () => setState(() => _typing = false) : (widget.client.ready ? _type : null),
-        child: Text(_typing ? 'Stop' : 'Type it'),
-      ),
-      const SizedBox(height: 16),
-      Wrap(spacing: 8, children: [
-        for (final m in _mods.entries)
-          FilterChip(
-            label: Text(m.key),
-            selected: _mod & m.value != 0,
-            onSelected: (_) {
-              setState(() => _mod ^= m.value);
-              _send();
-            },
-          ),
+      const SizedBox(height: 12),
+      Row(children: [
+        FilledButton(
+          onPressed: _typing ? () => setState(() => _typing = false) : (widget.client.ready ? _type : null),
+          child: Text(_typing ? 'Stop' : 'Type it'),
+        ),
+        const SizedBox(width: 14),
+        Expanded(child: Text('The other device must use a US keyboard layout.', style: t.bodySmall)),
       ]),
-      const SizedBox(height: 16),
-      Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final k in _keys.entries)
-          IntrinsicWidth(
-            child: HoldButton(
-              label: k.key,
-              onChanged: (down) {
-                down ? _held.add(k.value) : _held.remove(k.value);
+      const SizedBox(height: 28),
+      _row([
+        for (final m in _mods.entries)
+          (
+            1,
+            GestureDetector(
+              onTap: () {
+                setState(() => _mod ^= m.value);
                 _send();
               },
+              child: HoldButton(label: m.key, latched: _mod & m.value != 0, onChanged: (_) {}),
             ),
           ),
       ]),
-      const SizedBox(height: 16),
-      Row(children: [
+      for (final keys in _rows)
+        _row([
+          for (final (label, code, width) in keys)
+            (
+              width,
+              HoldButton(
+                label: label,
+                onChanged: (down) {
+                  down ? _held.add(code) : _held.remove(code);
+                  _send();
+                },
+              ),
+            ),
+        ]),
+      const SizedBox(height: 12),
+      Wrap(spacing: 20, runSpacing: 8, children: [
         for (final (i, name) in ['Num', 'Caps', 'Scroll'].indexed)
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Text('${leds >> i & 1 == 1 ? '●' : '○'} $name Lock'),
-          ),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(leds >> i & 1 == 1 ? Icons.circle : Icons.circle_outlined, size: 12, color: c.primary),
+            const SizedBox(width: 6),
+            Text('$name Lock ${leds >> i & 1 == 1 ? 'on' : 'off'}', style: t.bodySmall),
+          ]),
       ]),
     ]);
   }
+
+  static Widget _row(List<(int, Widget)> keys) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(children: [
+          for (final (i, (width, key)) in keys.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(flex: width, child: key),
+          ],
+        ]),
+      );
 }
 
 int _i8(num v) => v.round().clamp(-127, 127) & 0xFF;
@@ -191,9 +234,20 @@ class _MousePanelState extends State<MousePanel> {
   int _buttons = 0;
   double _dx = 0, _dy = 0, _wheel = 0;
   Timer? _flush;
+  StreamSubscription<(double, double)>? _aim;
+
+  void _setAim(bool on) {
+    _aim?.cancel();
+    _aim = on
+        ? Phone.instance.pointer().listen((m) => _move(m.$1, m.$2, 0), onError: (_) {
+          if (mounted) showError(context, 'This phone has no gyroscope');
+        })
+        : null;
+  }
 
   @override
   void dispose() {
+    _aim?.cancel();
     _flush?.cancel();
     super.dispose();
   }
@@ -240,21 +294,21 @@ class _MousePanelState extends State<MousePanel> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(24),
           ),
-          child: Text(label),
+          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
         ),
       );
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(children: [
           Expanded(
             child: Row(children: [
               Expanded(child: _surface('Trackpad', (d) => _move(d.delta.dx * 1.5, d.delta.dy * 1.5, 0), _click)),
               const SizedBox(width: 12),
-              SizedBox(width: 56, child: _surface('Scroll', (d) => _move(0, 0, -d.delta.dy / 12))),
+              SizedBox(width: 64, child: _surface('Scroll', (d) => _move(0, 0, -d.delta.dy / 12))),
             ]),
           ),
           const SizedBox(height: 12),
@@ -267,6 +321,10 @@ class _MousePanelState extends State<MousePanel> {
                 ),
               ),
           ]),
+          if (Phone.instance.isPhone) ...[
+            const SizedBox(height: 12),
+            SizedBox(width: double.infinity, child: HoldButton(label: 'Hold and point with the phone', onChanged: _setAim)),
+          ],
         ]),
       );
 }
@@ -282,6 +340,36 @@ class _GamepadPanelState extends State<GamepadPanel> {
   int _buttons = 0;
   final _dpad = <String>{};
   Offset _left = Offset.zero, _right = Offset.zero;
+
+  StreamSubscription<(double, double)>? _tilt;
+
+  void _setTilt(bool on) {
+    _tilt?.cancel();
+    setState(() {
+      _tilt = on
+          ? Phone.instance.stick().listen((p) {
+              final next = Offset(p.$1, p.$2);
+              if ((next - _left).distance < .01) return;
+              setState(() => _left = next);
+              _send();
+            }, onError: (_) {
+          if (mounted) showError(context, 'This phone has no motion sensor');
+        })
+          : null;
+      _left = Offset.zero;
+    });
+    _send();
+  }
+
+  @override
+  void dispose() {
+    if (_tilt != null) {
+      _tilt!.cancel();
+      _left = Offset.zero;
+      _send();
+    }
+    super.dispose();
+  }
 
   /// Hat values run clockwise from up = 1. Zero means released.
   int get _hat {
@@ -316,10 +404,28 @@ class _GamepadPanelState extends State<GamepadPanel> {
         },
       );
 
+  /// Four buttons placed around an empty centre.
+  Widget _cross(Widget up, Widget left, Widget right, Widget down) => SizedBox(
+        width: 156,
+        child: Column(children: [
+          SizedBox(width: 52, child: up),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            SizedBox(width: 52, child: left),
+            SizedBox(width: 52, child: right),
+          ]),
+          SizedBox(width: 52, child: down),
+        ]),
+      );
+
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          Stick(label: 'Left stick', onChanged: (o) {
+  Widget build(BuildContext context) => PageList(children: [
+        Wrap(alignment: WrapAlignment.spaceBetween, runSpacing: 24, children: [
+          _cross(_arrow('↑'), _arrow('←'), _arrow('→'), _arrow('↓')),
+          _cross(_button(4), _button(3), _button(2), _button(1)),
+        ]),
+        const SizedBox(height: 24),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Stick(label: 'Left stick', position: _tilt == null ? null : _left, onChanged: (o) {
             _left = o;
             _send();
           }),
@@ -328,27 +434,34 @@ class _GamepadPanelState extends State<GamepadPanel> {
             _send();
           }),
         ]),
-        const SizedBox(height: 24),
-        Column(children: [
-          _arrow('↑'),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            _arrow('←'),
-            const SizedBox(width: 56),
-            _arrow('→'),
-          ]),
-          _arrow('↓'),
-        ]),
-        const SizedBox(height: 24),
-        Wrap(alignment: WrapAlignment.center, spacing: 12, runSpacing: 12, children: [
-          for (var n = 1; n <= 16; n++) IntrinsicWidth(child: _button(n)),
-        ]),
+        if (Phone.instance.isPhone)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text('Steer by tilting the phone', style: Theme.of(context).textTheme.titleMedium),
+            value: _tilt != null,
+            onChanged: _setTilt,
+          ),
+        const SizedBox(height: 16),
+        for (final first in [5, 11])
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(children: [
+              for (var n = first; n < first + 6; n++) ...[
+                if (n > first) const SizedBox(width: 8),
+                Expanded(child: _button(n)),
+              ],
+            ]),
+          ),
       ]);
 }
 
 /// Analog stick. Reports a position from -1 to 1 on each axis and recentres on release.
 class Stick extends StatefulWidget {
-  const Stick({super.key, required this.label, required this.onChanged});
+  const Stick({super.key, required this.label, required this.onChanged, this.position});
   final String label;
+
+  /// Shown instead of the touch position while something else moves the stick.
+  final Offset? position;
   final ValueChanged<Offset> onChanged;
   @override
   State<Stick> createState() => _StickState();
@@ -359,6 +472,7 @@ class _StickState extends State<Stick> {
   Offset _pos = Offset.zero;
 
   void _set(Offset p) {
+    if (widget.position != null) return;
     final o = p / max(1, p.distance);
     if (o == _pos) return;
     setState(() => _pos = o);
@@ -369,7 +483,7 @@ class _StickState extends State<Stick> {
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
+    final c = Theme.of(context).colorScheme, at = widget.position ?? _pos;
     // An eager recogniser keeps the surrounding list from stealing vertical drags.
     return Column(children: [
       GestureDetector(
@@ -387,14 +501,14 @@ class _StickState extends State<Stick> {
             height: _size,
             decoration: BoxDecoration(color: c.surfaceContainerHighest, shape: BoxShape.circle),
             child: Align(
-              alignment: Alignment(_pos.dx * .7, _pos.dy * .7),
+              alignment: Alignment(at.dx * .7, at.dy * .7),
               child: CircleAvatar(radius: 26, backgroundColor: c.primary),
             ),
           ),
         ),
       ),
-      const SizedBox(height: 6),
-      Text(widget.label),
+      const SizedBox(height: 8),
+      Text(widget.label, style: Theme.of(context).textTheme.bodySmall),
     ]);
   }
 }
@@ -409,7 +523,7 @@ class RawPanel extends StatefulWidget {
 
 class _RawPanelState extends State<RawPanel> {
   late final _fields = [
-    for (final i in widget.client.profile!.interfaces) TextEditingController(text: toHex(i.neutral.first)),
+    for (final i in widget.client.profile!.interfaces) TextEditingController(text: toHex(i.neutral.firstOrNull ?? const [])),
   ];
 
   @override
@@ -424,7 +538,9 @@ class _RawPanelState extends State<RawPanel> {
     try {
       final report = fromHex(_fields[i].text), layout = widget.client.profile!.interfaces[i].layout;
       if (!layout.acceptsInput(report)) {
-        throw FormatException('Expected ${layout.input.values.toSet().join(' or ')} bytes');
+        throw FormatException(layout is SerialLayout
+            ? 'Expected 1 to 64 bytes'
+            : 'Expected ${layout.input.values.toSet().join(' or ')} bytes');
       }
       widget.client.input(report, i);
     } on FormatException catch (e) {
@@ -433,7 +549,7 @@ class _RawPanelState extends State<RawPanel> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+  Widget build(BuildContext context) => PageList(children: [
         for (final (i, f) in _fields.indexed) ...[
           TextField(
             controller: f,
@@ -441,7 +557,6 @@ class _RawPanelState extends State<RawPanel> {
             style: const TextStyle(fontFamily: 'monospace'),
             decoration: InputDecoration(
               labelText: 'Interface $i, input report (hex)',
-              border: const OutlineInputBorder(),
               suffixIcon: IconButton(
                 tooltip: 'Send report',
                 icon: const Icon(Icons.send),

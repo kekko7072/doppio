@@ -68,6 +68,12 @@
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Doppio uses Bluetooth to connect to your USB dongle.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Doppio uses the camera to scan a code you want to type on the other device.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Doppio uses your position only while you share it with your dongle as a USB GPS receiver.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Doppio uses motion so you can point and steer by moving the phone.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Doppio uses the local network so an AI agent you choose can reach the MCP server in this app.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

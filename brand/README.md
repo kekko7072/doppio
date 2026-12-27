@@ -31,8 +31,8 @@ The next hardware is D1002, and it is still called Doppio.
 
 ![Doppio blue, ink, grey, line and pale](palette.svg)
 
-Doppio blue is vezz.io's blue. Use it for one large area or for the thing to press, not for both at
-once. White text on it has a contrast of 5.6:1, enough for every text size. Green appears only as
+Doppio blue is vezz.io's blue. Use it for the top of a page or screen, and below that only for
+the thing to press. White text on it has a contrast of 5.6:1, enough for every text size. Green appears only as
 "connected" and red only as an error.
 
 ## Type

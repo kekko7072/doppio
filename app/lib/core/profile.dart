@@ -77,7 +77,24 @@ class HidLayout {
       report.isNotEmpty && input[usesIds ? report[0] : 0] == report.length;
 }
 
+/// A serial port: any bytes, up to one USB packet at a time.
+class SerialLayout extends HidLayout {
+  SerialLayout() : super(const {}, const {}, false);
+  @override
+  bool acceptsInput(List<int> report) => report.isNotEmpty && report.length <= maxReportSize;
+}
+
+/// One function of the USB device: HID, or a serial port.
 class HidInterface {
+  HidInterface.serial()
+      : descriptor = Uint8List(0),
+        neutral = const [],
+        boot = 0,
+        pollMs = 0,
+        packetSize = maxReportSize,
+        outEndpoint = true,
+        layout = SerialLayout();
+
   HidInterface({
     required this.descriptor,
     required this.neutral,
@@ -108,6 +125,7 @@ class HidInterface {
   final int boot, pollMs, packetSize;
   final bool outEndpoint;
   final HidLayout layout;
+  bool get isSerial => layout is SerialLayout;
 }
 
 class Profile {
@@ -130,6 +148,9 @@ class Profile {
       if (utf8.encode(s).length > maxStringBytes) throw ProfileException('"$s" is over $maxStringBytes bytes');
     }
     if (interfaces.isEmpty) throw ProfileException('A profile needs at least one interface');
+    if (interfaces.length > 1 && interfaces.any((i) => i.isSerial)) {
+      throw ProfileException('A serial port must be the only interface');
+    }
     final outs = interfaces.where((i) => i.outEndpoint).length, ins = interfaces.length;
     if (ins > maxInEndpoints || ins + outs > maxEndpoints) {
       throw ProfileException(
@@ -161,7 +182,9 @@ class Profile {
         serial: usb['serial'] as String? ?? '',
         interfaces: [
           for (final i in (j['interfaces'] as List).cast<Map<String, dynamic>>())
-            if (i['type'] != 'hid')
+            if (i['type'] == 'serial')
+              HidInterface.serial()
+            else if (i['type'] != 'hid')
               throw ProfileException('Interface type "${i['type']}" is not supported yet')
             else
               HidInterface(
@@ -198,6 +221,10 @@ class Profile {
       for (var i = 0; i < count; i++) {
         final kind = r.u8();
         final b = ByteReader(r.bytes(r.u16()));
+        if (kind == 2 && b.remaining == 0) {
+          interfaces.add(HidInterface.serial());
+          continue;
+        }
         if (kind != 1) throw ProfileException('Interface kind $kind is not supported');
         final boot = b.u8(), flags = b.u8(), poll = b.u8(), packet = b.u8();
         final descriptor = b.bytes(b.u16());
@@ -237,6 +264,12 @@ class Profile {
       ..shortString(serial)
       ..u8(interfaces.length);
     for (final i in interfaces) {
+      if (i.isSerial) {
+        w
+          ..u8(2)
+          ..u16(0);
+        continue;
+      }
       final b = ByteWriter()
         ..u8(i.boot)
         ..u8(i.outEndpoint ? 1 : 0)

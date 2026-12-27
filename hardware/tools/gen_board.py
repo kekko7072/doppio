@@ -10,12 +10,13 @@ from pathlib import Path
 
 import pcbnew as pn
 
-from design import ANTENNA_BOTTOM, BOARD, PARTS
+from design import ANTENNA_BOTTOM, BOARD, CORNER, NOTCH, PARTS
 
 HERE = Path(__file__).resolve().parent.parent
 PCB, WORK = HERE / "kicad" / "doppio-one.kicad_pcb", HERE / "build"
 FP = Path(os.environ.get("KICAD_FOOTPRINT_DIR",
                          "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"))
+OWN = HERE / "lib"  # footprints KiCad does not ship
 mm, L = pn.FromMM, BOARD
 
 
@@ -28,24 +29,21 @@ UNUSED = {(m[2], m[3]): m[1] for m in re.finditer(
 
 # Tracks laid by hand before autorouting: (net, layer, width, points).
 FIXED = [
-    # 3.3 V backbone from the regulator to the module and its decoupling.
-    ("+3V3", pn.F_Cu, 0.6, [(95.25, 117.6), (93.6, 117.6)]),
-    ("+3V3", pn.B_Cu, 0.6, [(93.6, 117.6), (93.6, 104.4), (89.79, 100.6)]),
-    ("+3V3", pn.F_Cu, 0.4, [(89.79, 100.6), (89.79, 99.025), (88.6, 99.025), (88.6, 97.375),
-                            (89.6, 97.375), (89.6, 96.01), (91.25, 96.01)]),
-    ("+3V3", pn.F_Cu, 0.3, [(89.79, 100.6), (89.79, 103.175), (88.6, 103.175)]),
-    # Reset line, tucked behind the decoupling column.
-    ("EN", pn.F_Cu, 0.2, [(91.25, 97.28), (92.9, 97.28)]),
-    ("EN", pn.B_Cu, 0.2, [(92.9, 97.28), (90.6, 97.28), (89.195, 98.685), (89.195, 104.9),
-                          (89.79, 105.5)]),
-    ("EN", pn.F_Cu, 0.2, [(89.79, 105.5), (88.6, 105.5)]),
-    ("EN", pn.F_Cu, 0.2, [(88.6, 104.825), (88.6, 106.575)]),
-    # Short ground drops for the decoupling capacitors.
-    ("GND", pn.F_Cu, 0.4, [(88.6, 95.825), (88.6, 94.5)]),
-    ("GND", pn.F_Cu, 0.4, [(88.6, 100.575), (88.6, 101.75)]),
+    # 5 V from the USB-C plug to its diode.
+    ("VBUS_C", pn.F_Cu, 0.35, [(86.215, 100.34), (87.6, 100.34)]),
+    ("VBUS_C", pn.B_Cu, 0.5, [(87.6, 100.34), (87.6, 107.0), (86.5, 108.1), (84.95, 108.1)]),
+    ("VBUS_C", pn.F_Cu, 0.5, [(84.95, 108.1), (84.95, 109.3)]),
 ]
-VIAS = [("+3V3", 93.6, 117.6), ("+3V3", 89.79, 100.6), ("EN", 92.9, 97.28),
-        ("EN", 89.79, 105.5), ("GND", 88.6, 94.5), ("GND", 88.6, 101.75)]
+# Vias laid by hand. The four under the module carry its heat to the ground layer.
+VIAS = [("GND", x, y) for x in (99.175, 100.825) for y in (101.725, 103.375)] + [
+    ("VBUS_C", 87.6, 100.34), ("VBUS_C", 84.95, 108.1)]
+
+
+MID = (L[0] + L[2]) / 2
+TEXTS = [("DOPPIO", MID, 100.0, 4.2, pn.B_SilkS),
+         ("THE UNIVERSAL USB", MID, 104.6, 1.4, pn.B_SilkS),
+         ("doppio.vezz.io   rev B", MID, 107.6, 1.1, pn.B_SilkS),
+         ("PAIR", 110.95, 102.6, 0.8, pn.F_SilkS)]
 
 
 def vec(x, y):
@@ -66,13 +64,31 @@ def pour(b, layer):
     b.Add(z)
 
 
+def outline(b):
+    """Rounded rectangle with a notch on the left for the USB-C plug."""
+    (l, t, r, d), c, (deep, top, bottom) = L, CORNER, NOTCH
+    k = c * (1 - 2 ** -0.5)  # how far an arc's midpoint sits in from the corner
+    lines = [((l + c, t), (r - c, t)), ((r, t + c), (r, d - c)),
+             ((r - c, d), (l + c, d)), ((l, d - c), (l, bottom)), ((l, bottom), (deep, bottom)),
+             ((deep, bottom), (deep, top)), ((deep, top), (l, top)), ((l, top), (l, t + c))]
+    arcs = [((l, t + c), (l + k, t + k), (l + c, t)), ((r - c, t), (r - k, t + k), (r, t + c)),
+            ((r, d - c), (r - k, d - k), (r - c, d)), ((l + c, d), (l + k, d - k), (l, d - c))]
+    for pts in lines + arcs:
+        s = pn.PCB_SHAPE(b); s.SetLayer(pn.Edge_Cuts); s.SetWidth(mm(0.1))
+        if len(pts) == 3:
+            s.SetShape(pn.SHAPE_T_ARC); s.SetArcGeometry(*(vec(*p) for p in pts))
+        else:
+            s.SetShape(pn.SHAPE_T_SEGMENT); s.SetStart(vec(*pts[0])); s.SetEnd(vec(*pts[1]))
+        b.Add(s)
+
+
 def place():
     b = pn.NewBoard(str(PCB))
     ds = b.GetDesignSettings()
     # Comfortably inside JLCPCB's standard two-layer capability.
     ds.m_TrackMinWidth, ds.m_MinClearance = mm(0.15), mm(0.15)
     ds.m_ViasMinSize, ds.m_MinThroughDrill = mm(0.5), mm(0.2)
-    ds.m_CopperEdgeClearance = mm(0.3)
+    ds.m_CopperEdgeClearance = mm(0.2)
     nc = ds.m_NetSettings.GetDefaultNetclass()
     nc.SetClearance(mm(0.15)); nc.SetTrackWidth(mm(0.2))
     nc.SetViaDiameter(mm(0.6)); nc.SetViaDrill(mm(0.3))
@@ -80,7 +96,7 @@ def place():
     power.SetClearance(mm(0.15)); power.SetTrackWidth(mm(0.4))
     power.SetViaDiameter(mm(0.6)); power.SetViaDrill(mm(0.3))
     ds.m_NetSettings.SetNetclass("Power", power)
-    for name in ("VBUS", "+3V3"):
+    for name in ("VBUS_A", "VBUS_B", "VBUS_C", "VSYS", "+3V3"):
         ds.m_NetSettings.SetNetclassPatternAssignment(name, "Power")
     nets = {}
     for name in sorted({n for p in PARTS.values() for n in p[5].values()}):
@@ -88,7 +104,7 @@ def place():
         b.Add(nets[name])
     for ref, (_, value, fpid, lcsc, mpn, pinmap, _, (x, y, rot)) in PARTS.items():
         lib, name = fpid.split(":")
-        f = pn.FootprintLoad(str(FP / f"{lib}.pretty"), name)
+        f = pn.FootprintLoad(str((OWN if lib == "doppio" else FP) / f"{lib}.pretty"), name)
         f.SetFPID(pn.LIB_ID(lib, name))
         f.SetReference(ref); f.SetValue(value); f.SetPosition(vec(x, y))
         f.SetOrientationDegrees(rot)
@@ -101,19 +117,16 @@ def place():
             num = p.GetNumber()
             if num in pinmap:
                 p.SetNet(nets[pinmap[num]])
+                if ref[0] == "J" and pinmap[num] == "GND":  # solid ground, also holds the plug down
+                    p.SetLocalZoneConnection(pn.ZONE_CONNECTION_FULL)
             elif (ref, num) in UNUSED:
                 name = UNUSED[ref, num]
                 nets[name] = pn.NETINFO_ITEM(b, name); b.Add(nets[name]); p.SetNet(nets[name])
         b.Add(f)
-    pts = [(L[0], L[1]), (L[2], L[1]), (L[2], L[3]), (L[0], L[3])]
-    for a, c in zip(pts, pts[1:] + pts[:1]):
-        s = pn.PCB_SHAPE(b); s.SetShape(pn.SHAPE_T_SEGMENT); s.SetLayer(pn.Edge_Cuts)
-        s.SetWidth(mm(0.1)); s.SetStart(vec(*a)); s.SetEnd(vec(*c)); b.Add(s)
-    for text, x, y, size, layer in [("DOPPIO ONE rev A", 100, 109, 1.3, pn.B_SilkS),
-                                    ("doppio.vezz.io", 100, 111.5, 1.0, pn.B_SilkS),
-                                    ("PAIR", 107.4, 121.0, 0.8, pn.F_SilkS)]:
+    outline(b)
+    for text, x, y, size, layer in TEXTS:
         t = pn.PCB_TEXT(b); t.SetText(text); t.SetPosition(vec(x, y)); t.SetLayer(layer)
-        t.SetTextSize(vec(size, size)); t.SetTextThickness(mm(size * 0.15))
+        t.SetTextSize(vec(size, size)); t.SetTextThickness(mm(size * 0.16))
         t.SetMirrored(layer == pn.B_SilkS); b.Add(t)
     for net, layer, width, path in FIXED:
         for a, c in zip(path, path[1:]):
@@ -129,11 +142,33 @@ def place():
         sys.exit("DSN export failed")
 
 
+def stitch(b, pitch=2.0, margin=0.45):
+    """Join the two ground pours with vias wherever both have room for one."""
+    zones, gnd, n = list(b.Zones()), b.FindNet("GND"), 0
+    pads = [p for f in b.GetFootprints() for p in f.Pads()]
+    holes = [v.GetPosition() for v in b.GetTracks() if v.GetClass() == "PCB_VIA"]
+    ring = [(0, 0)] + [(dx * margin, dy * margin) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+    y = ANTENNA_BOTTOM + 1
+    while y < L[3]:
+        x = L[0] + 1
+        while x < L[2]:
+            clear = (not any(p.HitTest(vec(x, y), mm(margin)) for p in pads)  # never in a solder pad
+                     and all((vec(x, y) - h).EuclideanNorm() > mm(1) for h in holes))
+            if clear and all(z.HitTestFilledArea(z.GetLayer(), vec(x + dx, y + dy)) for z in zones for dx, dy in ring):
+                v = pn.PCB_VIA(b); v.SetPosition(vec(x, y)); v.SetNet(gnd)
+                v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3)); b.Add(v); n += 1
+            x += pitch
+        y += pitch
+    print(f"{n} ground vias added")
+
+
 def finish():
     b = pn.LoadBoard(str(PCB))
     if not pn.ImportSpecctraSES(b, str(WORK / "doppio-one.ses")):
         sys.exit("SES import failed")
     pour(b, pn.F_Cu)
+    pn.ZONE_FILLER(b).Fill(b.Zones())
+    stitch(b)
     pn.ZONE_FILLER(b).Fill(b.Zones())
     pn.SaveBoard(str(PCB), b)
 

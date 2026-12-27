@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PCB, OUT, TMP = ROOT / "kicad/doppio-one.kicad_pcb", ROOT / "jlcpcb", ROOT / "build/gerber"
 
 # Unit prices (USD, small quantity) read from JLCPCB stock data on 2026-12-27.
-PRICES = {"C2913204": 4.5994, "C165948": 0.1872, "C6186": 0.2094, "C2827654": 0.045,
+PRICES = {"C2913206": 4.6974, "C2988371": 0.4216, "C82942": 0.054, "C720521": 0.1097, "C8598": 0.0236,
+          "C2827654": 0.045,
           "C318884": 0.0207, "C2286": 0.0077, "C23186": 0.0015, "C25804": 0.0052,
           "C21190": 0.002, "C96446": 0.0484, "C59461": 0.0314, "C14663": 0.0141,
           "C15849": 0.0152}

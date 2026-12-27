@@ -127,12 +127,12 @@ footer{{border-top:1px solid var(--line);padding-block:32px;font-size:15px;color
 
 <section class="pale"><div class="in"><h2>One dongle, whatever the job needs</h2>
 <ul class="grid">
-<li><h3>Keyboard</h3><p>Type or dictate on your phone, hold shortcuts, use function keys. See the Caps Lock light change.</p></li>
-<li><h3>Trackpad</h3><p>Move, tap, scroll and drag with three buttons.</p></li>
-<li><h3>Gamepad</h3><p>Two sticks, a D-pad and 16 buttons, as a standard USB gamepad.</p></li>
-<li><h3>Your own device</h3><p>Describe any USB input device in a small JSON file. The app checks it before it runs.</p></li>
+<li><h3>Keyboard</h3><p>Type, dictate or scan a code with your phone. Hold shortcuts and use function keys.</p></li>
+<li><h3>Trackpad</h3><p>Move, tap, scroll and drag, or point with the phone in your hand.</p></li>
+<li><h3>Gamepad</h3><p>Two sticks, a D-pad and 16 buttons. Tilt the phone to steer.</p></li>
+<li><h3>GPS</h3><p>Share your phone’s position. The other side sees a standard USB GPS receiver.</p></li>
+<li><h3>Your own device</h3><p>Describe a USB input device or serial port in a small JSON file, and watch every message it sends.</p></li>
 <li><h3>Recorded sequences</h3><p>Record once and replay with the same timing. Made for testing the same steps again and again.</p></li>
-<li><h3>Every message, visible</h3><p>Watch what the device sends and what the computer answers.</p></li>
 </ul></div></section>
 
 <section class="dark" id="agents"><div class="in two">
@@ -174,7 +174,7 @@ Key facts:
 
 - Made by Francesco Vezzani (https://vezz.io). Tagline: The Universal USB.
 - How it works: app or AI agent -> Bluetooth LE -> ESP32-S3 dongle -> USB -> any host. The host needs no software.
-- Built-in devices: keyboard, mouse/trackpad, gamepad. Custom USB HID devices are JSON profiles.
+- Built-in devices: keyboard, mouse/trackpad, gamepad, GPS receiver (serial port, NMEA 0183). Custom USB HID devices and serial ports are JSON profiles.
 - App: iOS, Android, macOS, Windows, Linux and web, from one Flutter codebase. Not in the app stores yet.
 - AI agents: the app runs an MCP server on the local network, protected by an access key.
 - Hardware: model D1001, USB-A plug on one end and USB-C plug on the other. 17 parts, about $5.55 in parts per board at JLCPCB small-quantity prices on 27 December 2026,

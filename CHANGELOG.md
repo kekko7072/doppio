@@ -4,6 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org). Nothing here has been
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-27
+
+The app gets its own look and uses more of the phone. Still not tested on real hardware.
+
 ### Added
 - Point with the phone: hold a button and turn the phone to move the pointer
 - Steer the gamepad's left stick by tilting the phone

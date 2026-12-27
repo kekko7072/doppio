@@ -20,6 +20,7 @@ jobs:
           path: |
             firmware/dongle/.embuild
             firmware/dongle/target
+          restore-keys: firmware-${{ matrix.kind }}-
           key: firmware-${{ matrix.kind }}-${{ hashFiles('firmware/dongle/Cargo.lock', 'firmware/dongle/.cargo/config.toml', 'firmware/dongle/sdkconfig.*', 'firmware/dongle/partitions.csv') }}
       - name: Build
         run: |

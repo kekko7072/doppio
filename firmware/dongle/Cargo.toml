@@ -20,6 +20,8 @@ esp-idf-svc = "0.54"
 esp32-nimble = "0.14"
 anyhow = "1"
 log = "0.4"
+# Not used directly. esp-idf-sys 0.39.0 does not build with 0.2.192: esp-rs/esp-idf issue 673
+libc = ">=0.2.190, <0.2.192"
 
 [build-dependencies]
 embuild = "0.33.7"

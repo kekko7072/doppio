@@ -131,7 +131,10 @@ kinds it does not support. Kind 1 is HID:
 | report descriptor | length u16 + bytes |
 | neutral reports | count u8, then length u8 + bytes each |
 
-Kinds 2 (CDC), 3 (mass storage), 4 (MIDI), 5 (audio) and 6 (video) are reserved.
+Kind 2 is a serial port (USB CDC). Its body is empty, and it must be the profile's only interface.
+INPUT and HOST_REPORT then carry 1 to 64 bytes of any kind, in order. There is nothing to release.
+
+Kinds 3 (mass storage), 4 (MIDI), 5 (audio) and 6 (video) are reserved.
 
 ## Profile limits
 

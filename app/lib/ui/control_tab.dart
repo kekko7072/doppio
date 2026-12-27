@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/bytes.dart';
 import '../core/keymap.dart';
+import '../core/profile.dart' show SerialLayout;
 import '../device/client.dart';
 import '../device/phone.dart';
 import 'connect_page.dart' show showError;
+import 'gps_panel.dart';
 import 'scan_page.dart';
 import 'theme.dart';
 
@@ -21,6 +23,7 @@ class ControlTab extends StatelessWidget {
         'keyboard' => KeyboardPanel(client: client),
         'mouse' => MousePanel(client: client),
         'gamepad' => GamepadPanel(client: client),
+        'gps' => GpsPanel(client: client),
         final id => RawPanel(key: ValueKey(id), client: client),
       };
 }
@@ -520,7 +523,7 @@ class RawPanel extends StatefulWidget {
 
 class _RawPanelState extends State<RawPanel> {
   late final _fields = [
-    for (final i in widget.client.profile!.interfaces) TextEditingController(text: toHex(i.neutral.first)),
+    for (final i in widget.client.profile!.interfaces) TextEditingController(text: toHex(i.neutral.firstOrNull ?? const [])),
   ];
 
   @override
@@ -535,7 +538,9 @@ class _RawPanelState extends State<RawPanel> {
     try {
       final report = fromHex(_fields[i].text), layout = widget.client.profile!.interfaces[i].layout;
       if (!layout.acceptsInput(report)) {
-        throw FormatException('Expected ${layout.input.values.toSet().join(' or ')} bytes');
+        throw FormatException(layout is SerialLayout
+            ? 'Expected 1 to 64 bytes'
+            : 'Expected ${layout.input.values.toSet().join(' or ')} bytes');
       }
       widget.client.input(report, i);
     } on FormatException catch (e) {

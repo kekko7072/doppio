@@ -1,8 +1,8 @@
-//! USB HID through TinyUSB. The device can be replaced by another one at any time.
-use doppio_core::{Usb, profile::Profile};
+//! USB HID and serial through TinyUSB. The device can be replaced by another one at any time.
+use doppio_core::{MAX_REPORT, Usb, profile::Profile};
 use esp_idf_svc::sys::{self, esp, tinyusb as t};
 use std::ffi::{CString, c_char, c_void};
-use std::sync::atomic::{AtomicU8, Ordering::SeqCst};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering::SeqCst};
 use std::sync::mpsc::SyncSender;
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -10,6 +10,8 @@ use std::sync::{Arc, Mutex, OnceLock};
 pub type FromHost = (u8, Vec<u8>);
 
 static STATE: AtomicU8 = AtomicU8::new(Usb::Detached as u8);
+/// The current device is a serial port.
+static SERIAL: AtomicBool = AtomicBool::new(false);
 static FROM_HOST: OnceLock<SyncSender<FromHost>> = OnceLock::new();
 static DEVICE: Mutex<Option<Device>> = Mutex::new(None);
 
@@ -52,6 +54,7 @@ pub fn restart(profile: Arc<Profile>) -> Result<(), sys::EspError> {
         std::thread::sleep(std::time::Duration::from_millis(200));
     }
     STATE.store(Usb::Attached as u8, SeqCst);
+    SERIAL.store(profile.is_serial(), SeqCst);
 
     let strings: Vec<CString> = profile.text.iter().map(|s| text(s)).collect();
     let mut pointers = vec![c"\x09\x04".as_ptr().cast::<c_char>()]; // US English
@@ -80,12 +83,33 @@ pub fn restart(profile: Arc<Profile>) -> Result<(), sys::EspError> {
 }
 
 pub fn ready(face: u8) -> bool {
+    if SERIAL.load(SeqCst) {
+        // With no program listening, TinyUSB drops old bytes, so nothing piles up here.
+        return unsafe { !t::tud_cdc_n_connected(0) || t::tud_cdc_n_write_available(0) >= MAX_REPORT as u32 };
+    }
     unsafe { t::tud_hid_n_ready(face) }
 }
 
 /// `report` starts with its report ID, if the interface uses IDs.
 pub fn send(face: u8, report: &[u8]) -> bool {
+    if SERIAL.load(SeqCst) {
+        let sent = unsafe { t::tud_cdc_n_write(0, report.as_ptr().cast(), report.len() as u32) };
+        unsafe { t::tud_cdc_n_write_flush(0) };
+        return sent > 0;
+    }
     unsafe { t::tud_hid_n_report(face, 0, report.as_ptr().cast(), report.len() as u16) }
+}
+
+/// Passes on what the host wrote to the serial port. Call often.
+pub fn poll() {
+    if !SERIAL.load(SeqCst) || state() != Usb::Configured {
+        return;
+    }
+    let mut bytes = [0u8; MAX_REPORT];
+    let n = unsafe { t::tud_cdc_n_read(0, bytes.as_mut_ptr().cast(), bytes.len() as u32) } as usize;
+    if let (1.., Some(tx)) = (n, FROM_HOST.get()) {
+        let _ = tx.try_send((0, bytes[..n].to_vec()));
+    }
 }
 
 unsafe extern "C" fn on_event(event: *mut t::tinyusb_event_t, _: *mut c_void) {

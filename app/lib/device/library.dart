@@ -10,7 +10,7 @@ import '../core/profile.dart';
 class Library {
   Library._(this._prefs, this.builtIn);
 
-  static const builtInIds = ['keyboard', 'mouse', 'gamepad'];
+  static const builtInIds = ['keyboard', 'mouse', 'gamepad', 'gps'];
   final SharedPreferences _prefs;
   final List<Profile> builtIn;
   final custom = <Profile>[];

@@ -33,8 +33,10 @@ const keyboard = (mod = 0, keys = []) => Buffer.from([mod, 0, ...keys, ...Array(
 const i8 = (v) => v & 0xff;
 const step = (report, delayMs = 0, face = 0) => ({ delayUs: Math.round(delayMs * 1000), interface: face, report });
 
+const BUILT_IN = ['keyboard', 'mouse', 'gamepad', 'gps'];
+
 export function loadBuiltIns() {
-  return ['keyboard', 'mouse', 'gamepad'].map((id) =>
+  return BUILT_IN.map((id) =>
     compileProfile(JSON.parse(readFileSync(new URL(`../../profiles/${id}.json`, import.meta.url), 'utf8'))));
 }
 
@@ -100,7 +102,7 @@ export function createServer({ connect, profiles }) {
     { profile: z.record(z.string(), z.unknown()) },
     async ({ profile }) => {
       const p = compileProfile(profile);
-      if (!p.id || ['keyboard', 'mouse', 'gamepad'].includes(p.id)) throw new Error('The profile needs its own id');
+      if (!p.id || BUILT_IN.includes(p.id)) throw new Error('The profile needs its own id');
       const old = profiles.findIndex((x) => x.id === p.id);
       old < 0 ? profiles.push(p) : profiles.splice(old, 1, p);
       return `Profile "${p.id}" is valid and loaded.`;

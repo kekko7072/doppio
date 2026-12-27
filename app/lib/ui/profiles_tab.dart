@@ -39,7 +39,7 @@ class _ProfilesTabState extends State<ProfilesTab> {
     if (saved != null && mounted) setState(() {});
   }
 
-  static const _icons = {'keyboard': Icons.keyboard, 'mouse': Icons.mouse, 'gamepad': Icons.sports_esports};
+  static const _icons = {'keyboard': Icons.keyboard, 'mouse': Icons.mouse, 'gamepad': Icons.sports_esports, 'gps': Icons.my_location};
 
   @override
   Widget build(BuildContext context) => PageList(children: [

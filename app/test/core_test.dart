@@ -87,7 +87,7 @@ void main() {
 
   group('profile validation', () {
     test('bundled copies match profiles/ and never use a real vendor ID', () {
-      for (final id in ['keyboard', 'mouse', 'gamepad']) {
+      for (final id in ['keyboard', 'mouse', 'gamepad', 'gps']) {
         expect(File('assets/profiles/$id.json').readAsStringSync(), File('../profiles/$id.json').readAsStringSync());
         expect(Profile.fromJson(json('../profiles/$id.json')).vid, 0x1209);
       }
@@ -130,6 +130,13 @@ void main() {
       });
       expect(p.interfaces.single.layout.input, {1: 3, 2: 4});
       expect(p.interfaces.single.layout.acceptsInput([2, 0, 0]), isFalse);
+    });
+    test('a serial port takes any bytes and stands alone', () {
+      final p = Profile.fromJson(json('../profiles/gps.json'));
+      expect([for (final n in [0, 1, 64, 65]) p.interfaces.single.layout.acceptsInput(List.filled(n, 0))], [false, true, true, false]);
+      final j = keyboardJson();
+      j['interfaces'] = [...j['interfaces'] as List, {'type': 'serial'}];
+      expect(() => Profile.fromJson(j), rejects('only interface'));
     });
     test('missing fields and unknown types', () {
       expect(() => Profile.fromJson({'schema': 1}), rejects('missing'));

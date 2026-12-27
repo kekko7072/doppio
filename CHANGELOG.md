@@ -8,6 +8,8 @@ Versions follow [Semantic Versioning](https://semver.org). Nothing here has been
 - Point with the phone: hold a button and turn the phone to move the pointer
 - Steer the gamepad's left stick by tilting the phone
 - Scan a QR code or barcode, check the text, then type it
+- GPS: the other device sees a USB GPS receiver with the phone's position
+- Serial ports in custom profiles (`"type": "serial"`)
 
 ### Changed
 - App redesigned to match the website, with three tabs instead of five. Switch device from the top bar

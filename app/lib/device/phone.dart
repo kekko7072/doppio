@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:geolocator_android/geolocator_android.dart' show AndroidSettings;
+import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../core/motion.dart';
+import '../core/nmea.dart';
 
 /// What the phone itself can add. Replaced in tests.
 class Phone {
@@ -10,6 +13,9 @@ class Phone {
 
   bool get isPhone =>
       !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android);
+
+  bool get hasPosition =>
+      kIsWeb || isPhone || defaultTargetPlatform == TargetPlatform.macOS;
 
   /// Pointer movement while the phone is turned in the hand.
   Stream<(double, double)> pointer() {
@@ -21,6 +27,25 @@ class Phone {
       last = e.timestamp;
       return Motion.pointer(e.x, e.z, seconds.clamp(0, .1));
     });
+  }
+
+  /// The phone's position, about once a second. Asks for permission the first time.
+  Stream<Fix> position() async* {
+    if (!hasPosition) throw StateError('This computer cannot share a position');
+    final gps = GeolocatorPlatform.instance;
+    if (!await gps.isLocationServiceEnabled()) throw StateError('Turn on location on this phone');
+    var allowed = await gps.checkPermission();
+    if (allowed == LocationPermission.denied) allowed = await gps.requestPermission();
+    if (allowed == LocationPermission.denied || allowed == LocationPermission.deniedForever) {
+      throw StateError('Allow location for Doppio in the settings');
+    }
+    final settings = !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+        ? AndroidSettings(accuracy: LocationAccuracy.best, intervalDuration: const Duration(seconds: 1), useMSLAltitude: true)
+        : const LocationSettings(accuracy: LocationAccuracy.best);
+    yield* gps.getPositionStream(locationSettings: settings).map((p) => Fix(
+          latitude: p.latitude, longitude: p.longitude, time: p.timestamp,
+          altitude: p.altitude, accuracy: p.accuracy, speed: p.speed, heading: p.heading,
+        ));
   }
 
   /// Stick position while the phone is tilted.

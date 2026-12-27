@@ -109,8 +109,7 @@ Every folder has a `SKILL.md` with all the steps to work on it, for people and f
 1. Test the firmware on the first real boards
 2. First boards tested, then store releases
 3. Phone microphone as a USB microphone
-4. Phone location as a USB GPS receiver
-5. USB serial, storage and MIDI profiles
+4. USB storage and MIDI profiles
 
 ## Use it responsibly
 

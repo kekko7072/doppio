@@ -85,6 +85,7 @@ pub fn run() -> anyhow::Result<()> {
     let mut erased_at = i64::MIN / 2;
     loop {
         let now = unsafe { sys::esp_timer_get_time() };
+        usb::poll();
         let restart = {
             let mut e = engine.lock();
             e.on_usb(usb::state());

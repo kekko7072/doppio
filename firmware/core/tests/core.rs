@@ -49,7 +49,7 @@ fn shared_vectors() {
         let done: Vec<_> = parts.iter().filter_map(|p| r.add(p)).collect();
         assert_eq!(done, [whole]);
     }
-    for id in ["keyboard", "mouse", "gamepad"] {
+    for id in ["keyboard", "mouse", "gamepad", "gps"] {
         let j = std::fs::read_to_string(format!("../../profiles/{id}.json")).unwrap();
         let from_json = Profile::from_json(&serde_json::from_str(&j).unwrap()).unwrap();
         assert_eq!(Profile::decode(&encoded(id)).unwrap(), from_json);
@@ -141,6 +141,27 @@ fn endpoint_limits_and_descriptors() {
         }
     }
     assert_eq!(one.device_descriptor().len(), 18);
+}
+
+#[test]
+fn serial_port() {
+    let mut s = ready("gps");
+    let p = Profile::decode(&encoded("gps")).unwrap();
+    assert_eq!(p.device_descriptor()[4], 2);
+    let c = p.config_descriptor();
+    assert_eq!((c.len(), c[2], c[4]), (67, 67, 2));
+    let text = [b"\x00".as_slice(), b"$GPRMC\r\n"].concat();
+    assert_eq!(command(&mut s.engine, msg::INPUT, &text), None);
+    s.run_ms(5);
+    assert_eq!(s.engine.port.sent.last().unwrap().2, b"$GPRMC\r\n");
+    assert_eq!(command(&mut s.engine, msg::INPUT, &[0; 66]), Some(Status::BadReport));
+    assert_eq!(command(&mut s.engine, msg::INPUT, &[0]), Some(Status::BadReport));
+    // A serial port shares the device with nothing else.
+    let mut two = encoded("gps");
+    let at = two.len() - 4;
+    two[at] = 2;
+    two.extend([2, 0, 0]);
+    assert_eq!(Profile::decode(&two), Err(Status::BadProfile));
 }
 
 #[test]

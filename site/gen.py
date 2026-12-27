@@ -153,7 +153,7 @@ footer{{border-top:1px solid var(--line);padding-block:32px;font-size:15px;color
 <li><b>Designed</b><p>The D1001 board with USB-A and USB-C plugs, checked by software and not yet manufactured</p></li>
 <li><b>Written</b><p>The firmware. It passes its tests on a computer and an emulated chip, and has not run on a real board</p></li>
 <li><b>Next</b><p>First boards, then the App Store and Google Play</p></li>
-<li><b>Later</b><p>Your phone’s microphone and location as USB devices, serial, storage and MIDI</p></li>
+<li><b>Later</b><p>Your phone’s microphone as a USB microphone, storage and MIDI</p></li>
 </ul></div></section>
 
 <section id="faq"><div class="in"><h2>Questions</h2>{FAQ_HTML}</div></section>
@@ -180,7 +180,7 @@ Key facts:
 - Hardware: model D1001, USB-A plug on one end and USB-C plug on the other. 17 parts, about $5.55 in parts per board at JLCPCB small-quantity prices on 27 December 2026,
   before the bare board, assembly, shipping and tax.
 - License: PolyForm Noncommercial 1.0.0. Free for noncommercial use, including changes. Commercial use needs permission.
-- Planned: phone microphone and location as USB devices, serial, storage, MIDI.
+- Planned: phone microphone as a USB microphone, storage, MIDI.
 
 ## Docs
 
@@ -206,7 +206,7 @@ Key facts:
 
 ''' + "\n\n".join(f"### {q}\n\n{a}" for q, a in FAQ) + "\n"
 
-PRIVACY = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doppio privacy policy</title><meta name="description" content="Doppio collects no personal data."><link rel="canonical" href="{URL}/privacy"><link rel="icon" href="/icon.svg"><style>body{{margin:0 auto;max-width:680px;padding:48px 20px;font:17px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif;color:#1d1d1f}}a{{color:#06c}}h1{{letter-spacing:-.03em}}</style></head><body><p><a href="/">Doppio</a></p><h1>Privacy policy</h1><p>Updated 27 December 2026.</p><p><b>The Doppio app collects no personal data.</b> It has no account, no advertising and no analytics, and it sends nothing to us.</p><h2>What stays on your device</h2><p>Custom profiles and recorded sequences are saved only on your device. A recorded sequence contains the keys you pressed while recording. Delete it in the app, or remove the app.</p><h2>Connections</h2><p>The app uses Bluetooth to reach your dongle. If you start the MCP server, devices on your local network that have the access key can send input and read the recent message log. The server runs only while you leave it on. What your AI agent does with that data is covered by its own provider’s terms.</p><h2>This website</h2><p>The site sets no cookies and has no analytics. Google Firebase hosts it and processes technical data such as IP addresses to deliver it. The browser demo also loads its fonts and graphics engine from Google servers.</p><h2>Contact</h2><p>Francesco Vezzani, through <a href="https://vezz.io">vezz.io</a> or <a href="{REPO}/issues">GitHub</a>.</p></body></html>'''
+PRIVACY = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doppio privacy policy</title><meta name="description" content="Doppio collects no personal data."><link rel="canonical" href="{URL}/privacy"><link rel="icon" href="/icon.svg"><style>body{{margin:0 auto;max-width:680px;padding:48px 20px;font:17px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif;color:#1d1d1f}}a{{color:#06c}}h1{{letter-spacing:-.03em}}</style></head><body><p><a href="/">Doppio</a></p><h1>Privacy policy</h1><p>Updated 27 December 2026.</p><p><b>The Doppio app collects no personal data.</b> It has no account, no advertising and no analytics, and it sends nothing to us.</p><h2>What stays on your device</h2><p>Custom profiles and recorded sequences are saved only on your device. A recorded sequence contains the keys you pressed while recording. Delete it in the app, or remove the app.</p><h2>Camera and position</h2><p>The camera is used only while you scan a code, and no picture is kept. Your position is used only while you share it: it goes to your dongle and on to the device it is plugged into. It also shows in the app’s log, which is never saved.</p><h2>Connections</h2><p>The app uses Bluetooth to reach your dongle. If you start the MCP server, devices on your local network that have the access key can send input and read the recent message log. The server runs only while you leave it on. What your AI agent does with that data is covered by its own provider’s terms.</p><h2>This website</h2><p>The site sets no cookies and has no analytics. Google Firebase hosts it and processes technical data such as IP addresses to deliver it. The browser demo also loads its fonts and graphics engine from Google servers.</p><h2>Contact</h2><p>Francesco Vezzani, through <a href="https://vezz.io">vezz.io</a> or <a href="{REPO}/issues">GitHub</a>.</p></body></html>'''
 
 
 def main():

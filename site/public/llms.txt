@@ -15,7 +15,7 @@ Key facts:
 - Hardware: model D1001, USB-A plug on one end and USB-C plug on the other. 17 parts, about $5.55 in parts per board at JLCPCB small-quantity prices on 27 December 2026,
   before the bare board, assembly, shipping and tax.
 - License: PolyForm Noncommercial 1.0.0. Free for noncommercial use, including changes. Commercial use needs permission.
-- Planned: phone microphone and camera as USB devices, serial, storage, MIDI.
+- Planned: phone microphone as a USB microphone, storage, MIDI.
 
 ## Docs
 
@@ -61,7 +61,7 @@ The app and all the design files are free for noncommercial use, and you can cha
 
 ### Will it use my phone's microphone and camera?
 
-That is on the roadmap: first the microphone as a USB microphone, then the camera as a webcam. The chip's USB speed limits video to a modest resolution.
+The camera scans QR codes and barcodes and types them. The microphone works through your phone keyboard's dictation; a real USB microphone is planned. A webcam is not planned.
 
 ### Is it safe?
 

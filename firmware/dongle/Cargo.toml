@@ -35,9 +35,9 @@ codegen-units = 1
 
 [[package.metadata.esp-idf-sys.extra_components]]
 remote_component = { name = "espressif/esp_tinyusb", version = "3.0.1" }
-bindings_header = "src/usb.h"
+bindings_header = "src/bind_usb.h"
 bindings_module = "tinyusb"
 
 [[package.metadata.esp-idf-sys.extra_components]]
 remote_component = { name = "espressif/mdns", version = "1" }
-bindings_header = "src/mdns.h"
+bindings_header = "src/bind_mdns.h"

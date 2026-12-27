@@ -14,7 +14,8 @@ jobs:
     defaults: { run: { working-directory: firmware/dongle, shell: bash } }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache@v5
+      - id: cache
+        uses: actions/cache/restore@v5
         with:
           path: |
             firmware/dongle/.embuild
@@ -31,6 +32,14 @@ jobs:
             features="--features emulator"
           fi
           cargo build --release ${features:-}
+      # Also after a failed build: Espressif's SDK alone takes minutes.
+      - if: always() && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            firmware/dongle/.embuild
+            firmware/dongle/target
+          key: ${{ steps.cache.outputs.cache-primary-key }}
       - run: |
           mkdir -p out
           cd target/xtensa-esp32s3-espidf/release

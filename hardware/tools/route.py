@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parent.parent / "build"
-DSN, SES = WORK / "doppio-one.dsn", WORK / "doppio-one.ses"
+DSN, SES = WORK / "D1001.dsn", WORK / "D1001.ses"
 TRIES, LIMIT = 3, 90  # a normal run takes about ten seconds
 
 cmd = [os.environ.get("JAVA", "java"), "-Djava.awt.headless=true", "-jar",

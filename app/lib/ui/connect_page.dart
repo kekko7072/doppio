@@ -119,7 +119,7 @@ class _ConnectPageState extends State<ConnectPage> {
             const SizedBox(height: 16),
             Text(
               'First time? Press the PAIR button on the dongle, then connect within 60 seconds.\n\n'
-              'Use Doppio only on devices you own or are allowed to test.',
+              'Use Doppio only on devices you own or are allowed to control, at your own risk.',
               style: t.bodySmall?.copyWith(color: c.onSurfaceVariant),
             ),
           ],

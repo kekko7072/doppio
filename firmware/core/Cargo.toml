@@ -1,0 +1,10 @@
+[package]
+name = "doppio-core"
+version = "0.1.0"
+edition = "2024"
+license-file = "../../LICENSE.md"
+description = "Doppio's logic, with no hardware code: protocol, profiles, macros and the MCP server."
+publish = false
+
+[dependencies]
+serde_json = "1"

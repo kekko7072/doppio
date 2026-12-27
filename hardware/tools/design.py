@@ -1,4 +1,4 @@
-"""Single source of truth for the Doppio One board: parts, nets and placement.
+"""Single source of truth for the Doppio D1001 board: parts, nets and placement.
 
 Used by gen_schematic.py and gen_board.py. Coordinates are millimetres on the
 KiCad page; the module origin sits at (100, 100).

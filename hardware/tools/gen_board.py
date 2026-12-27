@@ -1,4 +1,4 @@
-"""Generate the Doppio One PCB from design.py. Run with KiCad's bundled Python.
+"""Generate the Doppio D1001 PCB from design.py. Run with KiCad's bundled Python.
 
   gen_board.py place   -> places parts and writes a Specctra .dsn for the autorouter
   gen_board.py finish  -> imports the routed .ses, pours ground, saves the board
@@ -13,7 +13,7 @@ import pcbnew as pn
 from design import ANTENNA_BOTTOM, BOARD, CORNER, NOTCH, PARTS
 
 HERE = Path(__file__).resolve().parent.parent
-PCB, WORK = HERE / "kicad" / "doppio-one.kicad_pcb", HERE / "build"
+PCB, WORK = HERE / "kicad" / "D1001.kicad_pcb", HERE / "build"
 FP = Path(os.environ.get("KICAD_FOOTPRINT_DIR",
                          "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"))
 OWN = HERE / "lib"  # footprints KiCad does not ship
@@ -21,7 +21,7 @@ mm, L = pn.FromMM, BOARD
 
 
 # Names KiCad gives to deliberately unconnected pins, taken from the schematic netlist.
-NETLIST = WORK / "doppio-one.net"
+NETLIST = WORK / "D1001.net"
 UNUSED = {(m[2], m[3]): m[1] for m in re.finditer(
     r'\(name "(unconnected-[^"]+)"\).*?\(ref "([^"]+)"\)\s*\(pin "([^"]+)"\)',
     NETLIST.read_text(), re.S)}
@@ -42,7 +42,7 @@ VIAS = [("GND", x, y) for x in (99.175, 100.825) for y in (101.725, 103.375)] + 
 MID = (L[0] + L[2]) / 2
 TEXTS = [("DOPPIO", MID, 100.0, 4.2, pn.B_SilkS),
          ("THE UNIVERSAL USB", MID, 104.6, 1.4, pn.B_SilkS),
-         ("doppio.vezz.io   rev B", MID, 107.6, 1.1, pn.B_SilkS),
+         ("doppio.vezz.io   Model D1001", MID, 107.6, 1.1, pn.B_SilkS),
          ("PAIR", 110.95, 102.6, 0.8, pn.F_SilkS)]
 
 
@@ -138,7 +138,7 @@ def place():
     pour(b, pn.B_Cu)
     pn.SaveBoard(str(PCB), b)
     WORK.mkdir(exist_ok=True)
-    if not pn.ExportSpecctraDSN(b, str(WORK / "doppio-one.dsn")):
+    if not pn.ExportSpecctraDSN(b, str(WORK / "D1001.dsn")):
         sys.exit("DSN export failed")
 
 
@@ -164,13 +164,25 @@ def stitch(b, pitch=2.0, margin=0.45):
 
 def finish():
     b = pn.LoadBoard(str(PCB))
-    if not pn.ImportSpecctraSES(b, str(WORK / "doppio-one.ses")):
+    if not pn.ImportSpecctraSES(b, str(WORK / "D1001.ses")):
         sys.exit("SES import failed")
     pour(b, pn.F_Cu)
     pn.ZONE_FILLER(b).Fill(b.Zones())
     stitch(b)
     pn.ZONE_FILLER(b).Fill(b.Zones())
     pn.SaveBoard(str(PCB), b)
+    # Blue is Doppio's colour. KiCad's Python API cannot set it, so add it to the file.
+    mask = '(layer "{0}.Mask" (type "{1} Solder Mask") (color "Blue") (thickness 0.01))'
+    text = PCB.read_text()
+    PCB.write_text(text.replace("(setup", f"""(setup
+\t\t(stackup
+\t\t\t{mask.format("F", "Top")}
+\t\t\t(layer "F.Cu" (type "copper") (thickness 0.035))
+\t\t\t(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+\t\t\t(layer "B.Cu" (type "copper") (thickness 0.035))
+\t\t\t{mask.format("B", "Bottom")}
+\t\t\t(copper_finish "HAL lead-free")
+\t\t)""", 1))
 
 
 {"place": place, "finish": finish}[sys.argv[1]]()

@@ -267,7 +267,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "doppio-one.kicad_pro",
+    "filename": "D1001.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -360,8 +360,8 @@
     "legacy_lib_list": [],
     "top_level_sheets": [
       {
-        "filename": "doppio-one.kicad_sch",
-        "name": "doppio-one",
+        "filename": "D1001.kicad_sch",
+        "name": "D1001",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
     ]

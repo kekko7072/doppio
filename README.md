@@ -3,7 +3,7 @@
 **The Universal USB.** Plug a small dongle into any computer, console or machine, and
 your phone becomes its keyboard, trackpad or gamepad. Or let your AI agent drive it over MCP.
 
-![Doppio One board](hardware/render.png)
+![The Doppio D1001 board](hardware/render.png)
 
 Website and browser demo: [doppio.vezz.io](https://doppio.vezz.io)
 
@@ -18,8 +18,8 @@ Website and browser demo: [doppio.vezz.io](https://doppio.vezz.io)
 | Protocol, profiles | Specified, with shared test vectors |
 | App (iOS, Android, macOS, Windows, Linux, web) | Works against a simulated dongle |
 | MCP server (in the app and as a command) | Works against a simulated dongle |
-| Board, "Doppio One" | Designed, passes electrical and layout checks, **not yet manufactured** |
-| Firmware | **Not written yet**, so nothing works on real hardware today |
+| Board, model D1001 | Designed, passes electrical and layout checks, **not yet manufactured** |
+| Firmware (Rust) | Logic and MCP server written and tested on a PC. The part that drives the chip is **not written yet**, so nothing works on real hardware today |
 
 ## What makes it different
 
@@ -60,7 +60,7 @@ Without the app, [`mcp/`](mcp/) runs the same tools as a local command.
 
 ## Hardware
 
-The board has 15 parts, costing about $5.22 per board at JLCPCB's small-quantity prices
+The board has a USB-A plug on one end and a USB-C plug on the other. Its 17 parts cost about $5.55 per board at JLCPCB's small-quantity prices
 (27 December 2026), before the bare board, assembly fees, shipping and tax. Order files are in
 [`hardware/jlcpcb/`](hardware/jlcpcb/) and the guide is in [docs/hardware.md](docs/hardware.md).
 An off-the-shelf ESP32-S3 SuperMini board is the planned no-solder alternative.
@@ -74,7 +74,7 @@ An off-the-shelf ESP32-S3 SuperMini board is the planned no-solder alternative.
 | [`protocol/`](protocol/PROTOCOL.md) | Bluetooth protocol, the single source of truth |
 | [`profiles/`](profiles/) | Device profiles and their schema |
 | [`hardware/`](hardware/) | KiCad board, generated from one Python file |
-| [`firmware/`](firmware/) | ESP-IDF firmware (next) |
+| [`firmware/`](firmware/) | Rust firmware (in progress) |
 | [`docs/`](docs/) | Hardware, architecture |
 | [`site/`](site/) | doppio.vezz.io |
 

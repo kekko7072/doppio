@@ -1,6 +1,6 @@
 ---
 name: doppio-hardware
-description: Change, check and order the Doppio One circuit board. Use for any edit to parts, connections, layout or JLCPCB files in hardware/, for cost questions about the board, and before placing an order.
+description: Change, check and order the Doppio D1001 circuit board. Use for any edit to parts, connections, layout or JLCPCB files in hardware/, for cost questions about the board, and before placing an order.
 ---
 
 # Doppio hardware
@@ -23,7 +23,7 @@ Goal: the simplest, cheapest board that still works reliably. Question every add
 1. Edit `design.py`. Tracks that must be exact go in `FIXED` and `VIAS` in `gen_board.py`.
 2. Run `hardware/build.sh`. It must finish with no errors.
 3. Render both sides and look at them:
-   `kicad-cli pcb render --side top -o /tmp/top.png hardware/kicad/doppio-one.kicad_pcb`
+   `kicad-cli pcb render --side top -o /tmp/top.png hardware/kicad/D1001.kicad_pcb`
 4. If the router leaves a gap, first ask whether the part is needed, then move it closer to what
    it connects to, then lay that track by hand.
 5. Update pins in `firmware/README.md` and the part table in `docs/hardware.md`.

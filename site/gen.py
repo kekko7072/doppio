@@ -13,7 +13,9 @@ DESC = ("Doppio by vezz.io is a tiny USB dongle that makes your phone a real wir
         "for any computer or machine, and lets AI agents control it over MCP. Free app, public design files.")
 FAQ = [
     ("Can I buy one or use it today?",
-     "Not yet. The board is designed but no prototype has been made, and the firmware is still to be written. The app already works with a simulated dongle, so you can try it in your browser."),
+     "Not yet. The board is designed but no prototype has been made, and the firmware is still being written. The app already works with a simulated dongle, so you can try it in your browser."),
+    ("Which USB ports does it fit?",
+     "Doppio is designed with a USB-A plug on one end and a USB-C plug on the other, so it goes straight into either port without a cable. Use one end at a time."),
     ("Why not just use a Bluetooth keyboard?",
      "Many devices only accept a wired USB keyboard: firmware menus, industrial panels, consoles, or a computer whose Bluetooth is not set up yet. Doppio is a real USB device to them, and needs no driver or software there."),
     ("How does an AI agent control it?",
@@ -23,7 +25,7 @@ FAQ = [
     ("Will it use my phone's microphone and camera?",
      "That is on the roadmap: first the microphone as a USB microphone, then the camera as a webcam. The chip's USB speed limits video to a modest resolution."),
     ("Is it safe?",
-     "Pairing is designed to need a press of the button on the dongle, and every key is released if the connection drops. Use it only on devices you own or are allowed to test."),
+     "Pairing is designed to need a press of the button on the dongle, and every key is released if the connection drops. Doppio is experimental and made for research, development and hobby use. Use it only on devices you own or are allowed to control, at your own risk."),
 ]
 FAQ_HTML = "\n".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)
 LD = json.dumps({"@context": "https://schema.org", "@graph": [
@@ -48,7 +50,7 @@ SCENE = '''<svg viewBox="0 0 1200 560" role="img" aria-label="A phone used as a 
 <g font-family="ui-monospace,Menlo,monospace" font-size="17" fill="#cfe5ff"><text x="672" y="158">MACHINE SETUP</text><text x="672" y="194">Speed        1200</text><rect x="664" y="207" width="322" height="28" fill="#0066cc"/><text x="672" y="227" fill="#fff">Pressure     4.2 bar</text><text x="672" y="260">Cycle        manual</text><text x="672" y="298" fill="#7fb8f5">USB keyboard connected</text></g>
 <g fill="#1d1d1f"><circle cx="668" cy="382" r="15"/><circle cx="718" cy="382" r="15"/><circle cx="768" cy="382" r="15" fill="#c9342b"/></g>
 <rect x="586" y="376" width="36" height="16" rx="6" fill="#1d1d1f"/></g>
-<g><path d="M466 366h100v36H466z" fill="#fff"/><rect x="566" y="374" width="34" height="20" rx="4" fill="#9a9aa1"/><rect x="440" y="358" width="128" height="52" rx="14" fill="#fff"/><path d="M440 390h128v6a14 14 0 0 1-14 14H454a14 14 0 0 1-14-14z" fill="#d2d2d7"/><circle cx="538" cy="378" r="6" fill="#34c759"/><g fill="none" stroke="#0066cc" stroke-width="4"><rect x="458" y="368" width="20" height="20" rx="5"/><rect x="468" y="368" width="20" height="20" rx="5"/></g></g>
+<g><rect x="414" y="375" width="30" height="18" rx="8" fill="#c7c7cc"/><rect x="566" y="374" width="34" height="20" rx="4" fill="#9a9aa1"/><rect x="440" y="358" width="128" height="52" rx="14" fill="#fff"/><path d="M440 390h128v6a14 14 0 0 1-14 14H454a14 14 0 0 1-14-14z" fill="#d2d2d7"/><circle cx="538" cy="378" r="6" fill="#34c759"/><g fill="none" stroke="#0066cc" stroke-width="4"><rect x="458" y="368" width="20" height="20" rx="5"/><rect x="468" y="368" width="20" height="20" rx="5"/></g></g>
 <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M420 352a44 44 0 0 0-32-34" opacity=".95"/><path d="M432 326a76 76 0 0 0-50-44" opacity=".6"/><path d="M446 300a108 108 0 0 0-68-54" opacity=".3"/></g>
 <g transform="rotate(-9 230 300)"><rect x="112" y="92" width="226" height="440" rx="38" fill="url(#p)"/><rect x="122" y="102" width="206" height="420" rx="30" fill="#fff"/><rect x="190" y="112" width="70" height="17" rx="8.5" fill="#1d1d1f"/>
 <text x="142" y="164" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="21" font-weight="700" fill="#1d1d1f">Mouse</text><circle cx="302" cy="157" r="6" fill="#34c759"/>
@@ -100,7 +102,7 @@ ol,ul{{margin:0;padding:0;list-style:none}}.grid{{display:grid;grid-template-col
 pre{{overflow-x:auto;background:#061a2e;color:#cfe5ff;padding:20px;border-radius:14px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0 0 16px}}
 .price{{font-size:clamp(56px,9vw,104px);font-weight:700;letter-spacing:-.05em;line-height:1;color:var(--blue)}}
 .list li{{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}}.list b{{color:var(--ink)}}
-figure{{margin:0}}figure img{{width:100%;height:auto;display:block;border-radius:18px;background:#101418}}figcaption{{font-size:14px;color:var(--soft);margin-top:10px}}
+figure{{margin:0}}figure img{{width:100%;height:auto;display:block;border-radius:18px;background:#fff}}figcaption{{font-size:14px;color:var(--soft);margin-top:10px}}
 details{{border-bottom:1px solid var(--line)}}summary{{cursor:pointer;font-weight:600;font-size:19px;padding:18px 0}}details p{{color:var(--soft)}}
 footer{{border-top:1px solid var(--line);padding-block:32px;font-size:15px;color:var(--soft)}}footer .in{{display:flex;flex-wrap:wrap;gap:8px 24px}}footer a{{padding-block:6px}}
 :focus-visible{{outline:3px solid #ffb800;outline-offset:3px}}
@@ -141,21 +143,22 @@ footer{{border-top:1px solid var(--line);padding-block:32px;font-size:15px;color
 </div></section>
 
 <section id="hardware"><div class="in two">
-<div><h2>As simple and cheap as it can be</h2><div class="price">$5.22</div><p>in parts per board: 15 parts around one ESP32-S3 module, at JLCPCB’s small-quantity prices on 27 December 2026. The bare board, assembly, shipping and tax come on top.</p><p>The schematic, layout and ready-to-upload order files are public. <a href="{REPO}/blob/main/docs/hardware.md">Read the hardware guide</a></p></div>
-<figure><img src="/board.png" width="1400" height="1100" loading="lazy" alt="3D render of the Doppio One circuit board"><figcaption>Doppio One, revision A. The USB-C socket and the button are missing from this render only.</figcaption></figure>
+<div><h2>As simple and cheap as it can be</h2><div class="price">$5.55</div><p>in parts per board: 17 parts around one ESP32-S3 module, at JLCPCB’s small-quantity prices on 27 December 2026. The bare board, assembly, shipping and tax come on top.</p><p>USB-A on one end, USB-C on the other, in 37 × 22 mm plus the plugs. The schematic, layout and ready-to-upload order files are public. <a href="{REPO}/blob/main/docs/hardware.md">Read the hardware guide</a></p></div>
+<figure><img src="/board.png" width="1160" height="760" loading="lazy" alt="3D render of the blue Doppio D1001 circuit board"><figcaption>Model D1001. The radio module, both plugs and the button have no 3D model, so the render shows only their pads.</figcaption></figure>
 </div></section>
 
 <section class="pale"><div class="in"><h2>Where it stands</h2>
 <ul class="list">
 <li><b>Ready to try</b><p>App for phone, desktop and browser, and the MCP server, both with a simulated dongle</p></li>
-<li><b>Designed</b><p>Doppio One board, checked by software and not yet manufactured</p></li>
-<li><b>Next</b><p>Firmware, first boards, then the App Store and Google Play</p></li>
+<li><b>Designed</b><p>The D1001 board with USB-A and USB-C plugs, checked by software and not yet manufactured</p></li>
+<li><b>In progress</b><p>The firmware. Its logic passes tests on a computer and has not run on a board</p></li>
+<li><b>Next</b><p>First boards, then the App Store and Google Play</p></li>
 <li><b>Later</b><p>Your phone’s microphone and camera as USB devices, serial, storage and MIDI</p></li>
 </ul></div></section>
 
 <section id="faq"><div class="in"><h2>Questions</h2>{FAQ_HTML}</div></section>
 </main>
-<footer><div class="in"><span>Doppio by <a href="https://vezz.io">vezz.io</a></span><a href="{REPO}">GitHub</a><a href="{REPO}/blob/main/COMMERCIAL.md">Commercial use</a><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a><a href="/skill.md">skill.md</a></div></footer>
+<footer><div class="in"><span>Doppio by <a href="https://vezz.io">vezz.io</a></span><a href="{REPO}">GitHub</a><a href="{REPO}/blob/main/COMMERCIAL.md">Commercial use</a><a href="{REPO}/blob/main/DISCLAIMER.md">Disclaimer and acceptable use</a><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a><a href="/skill.md">skill.md</a></div></footer>
 </body>
 </html>
 '''
@@ -165,7 +168,7 @@ LLMS = f'''# Doppio by vezz.io
 > {DESC}
 
 Status on {UPDATED}: in development. The app and MCP server work with a simulated dongle. The
-circuit board is designed but not manufactured. The firmware is not written. There is nothing to buy yet.
+circuit board is designed but not manufactured. The firmware is being written and has not run on hardware. There is nothing to buy yet.
 
 Key facts:
 
@@ -174,7 +177,7 @@ Key facts:
 - Built-in devices: keyboard, mouse/trackpad, gamepad. Custom USB HID devices are JSON profiles.
 - App: iOS, Android, macOS, Windows, Linux and web, from one Flutter codebase. Not in the app stores yet.
 - AI agents: the app runs an MCP server on the local network, protected by an access key.
-- Hardware: 15 parts, about $5.22 in parts per board at JLCPCB small-quantity prices on 27 December 2026,
+- Hardware: model D1001, USB-A plug on one end and USB-C plug on the other. 17 parts, about $5.55 in parts per board at JLCPCB small-quantity prices on 27 December 2026,
   before the bare board, assembly, shipping and tax.
 - License: PolyForm Noncommercial 1.0.0. Free for noncommercial use, including changes. Commercial use needs permission.
 - Planned: phone microphone and camera as USB devices, serial, storage, MIDI.
@@ -195,6 +198,7 @@ Key facts:
 ## Optional
 
 - [Commercial use]({REPO}/blob/main/COMMERCIAL.md)
+- [Disclaimer and acceptable use]({REPO}/blob/main/DISCLAIMER.md)
 - [Privacy]({URL}/privacy)
 
 ## Questions and answers

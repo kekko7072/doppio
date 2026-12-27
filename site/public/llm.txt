@@ -3,7 +3,7 @@
 > Doppio by vezz.io is a tiny USB dongle that makes your phone a real wired keyboard, trackpad or gamepad for any computer or machine, and lets AI agents control it over MCP. Free app, public design files.
 
 Status on 2026-12-27: in development. The app and MCP server work with a simulated dongle. The
-circuit board is designed but not manufactured. The firmware is not written. There is nothing to buy yet.
+circuit board is designed but not manufactured. The firmware is being written and has not run on hardware. There is nothing to buy yet.
 
 Key facts:
 
@@ -12,7 +12,7 @@ Key facts:
 - Built-in devices: keyboard, mouse/trackpad, gamepad. Custom USB HID devices are JSON profiles.
 - App: iOS, Android, macOS, Windows, Linux and web, from one Flutter codebase. Not in the app stores yet.
 - AI agents: the app runs an MCP server on the local network, protected by an access key.
-- Hardware: 15 parts, about $5.22 in parts per board at JLCPCB small-quantity prices on 27 December 2026,
+- Hardware: model D1001, USB-A plug on one end and USB-C plug on the other. 17 parts, about $5.55 in parts per board at JLCPCB small-quantity prices on 27 December 2026,
   before the bare board, assembly, shipping and tax.
 - License: PolyForm Noncommercial 1.0.0. Free for noncommercial use, including changes. Commercial use needs permission.
 - Planned: phone microphone and camera as USB devices, serial, storage, MIDI.
@@ -33,13 +33,18 @@ Key facts:
 ## Optional
 
 - [Commercial use](https://github.com/kekko7072/doppio/blob/main/COMMERCIAL.md)
+- [Disclaimer and acceptable use](https://github.com/kekko7072/doppio/blob/main/DISCLAIMER.md)
 - [Privacy](https://doppio.vezz.io/privacy)
 
 ## Questions and answers
 
 ### Can I buy one or use it today?
 
-Not yet. The board is designed but no prototype has been made, and the firmware is still to be written. The app already works with a simulated dongle, so you can try it in your browser.
+Not yet. The board is designed but no prototype has been made, and the firmware is still being written. The app already works with a simulated dongle, so you can try it in your browser.
+
+### Which USB ports does it fit?
+
+Doppio is designed with a USB-A plug on one end and a USB-C plug on the other, so it goes straight into either port without a cable. Use one end at a time.
 
 ### Why not just use a Bluetooth keyboard?
 
@@ -59,4 +64,4 @@ That is on the roadmap: first the microphone as a USB microphone, then the camer
 
 ### Is it safe?
 
-Pairing is designed to need a press of the button on the dongle, and every key is released if the connection drops. Use it only on devices you own or are allowed to test.
+Pairing is designed to need a press of the button on the dongle, and every key is released if the connection drops. Doppio is experimental and made for research, development and hobby use. Use it only on devices you own or are allowed to control, at your own risk.

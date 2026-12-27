@@ -11,7 +11,7 @@ from pathlib import Path
 from design import PARTS
 
 ROOT = Path(__file__).resolve().parent.parent
-PCB, OUT, TMP = ROOT / "kicad/doppio-one.kicad_pcb", ROOT / "jlcpcb", ROOT / "build/gerber"
+PCB, OUT, TMP = ROOT / "kicad/D1001.kicad_pcb", ROOT / "jlcpcb", ROOT / "build/gerber"
 
 # Unit prices (USD, small quantity) read from JLCPCB stock data on 2026-12-27.
 PRICES = {"C2913206": 4.6974, "C2988371": 0.4216, "C82942": 0.054, "C720521": 0.1097, "C8598": 0.0236,

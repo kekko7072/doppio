@@ -1,15 +1,16 @@
 # Hardware guide
 
-## Doppio One, revision A
+## Model D1001
 
-A 25.2 × 43.4 mm two-layer board. **Not yet manufactured or tested.** Order the minimum
-quantity first.
+A 37 × 22.4 mm two-layer blue board, plus the plugs. **Not yet manufactured or tested.** Order
+the minimum quantity first. A changed board gets the next model number.
 
 | Part | Why it is there |
 | --- | --- |
-| ESP32-S3-WROOM-1-N8R2 | USB device, Bluetooth LE and Wi-Fi in one pre-certified module. The bare chip is about $1.20 cheaper, but then the antenna, crystal and radio certification are yours to solve |
-| USB-C socket and two 5.1 kΩ resistors | Works with any cable: C to C, or C to A for older hosts |
-| AMS1117-3.3 | Turns 5 V from USB into 3.3 V. No extra assembly fee at JLCPCB |
+| ESP32-S3-MINI-1-N8 | USB device, Bluetooth LE and Wi-Fi in one small pre-certified module |
+| USB-A plug and USB-C plug | One goes straight into the host. Both share the same data pins, so use one end at a time |
+| Two B5819W diodes | One per plug, so power never flows out of the plug you are not using |
+| ME6211 regulator | Turns 5 V from USB into 3.3 V, and still works after the diode's voltage drop |
 | USBLC6-2SC6 | Protects the USB pins from static discharge |
 | Button | Pairing, and firmware loading when held while plugging in |
 | LED, capacitors, resistors | Status, stable power, clean start-up |
@@ -17,21 +18,25 @@ quantity first.
 Left out on purpose: reset button (replug instead), USB serial chip (the ESP32-S3 has its own),
 battery (the host supplies power).
 
-### Order it from JLCPCB
-
-1. Upload `hardware/jlcpcb/gerbers.zip`. Two layers, 1.6 mm, everything else default.
-2. Turn on PCB Assembly: Economic, top side.
-3. Upload `bom.csv` and `cpl.csv`.
-4. **Check every part's rotation in the preview**, above all U2, U3, J1 and D1. JLCPCB's
-   zero-degree positions sometimes differ from KiCad's. Pin 1 marks must line up.
-5. Check that the module's antenna is at the edge opposite the USB socket.
+Ordering steps are in the [README](../README.md#get-one-made).
 
 ### Before plugging one into a computer
 
-1. Look for solder bridges on the USB socket.
+1. Look for solder bridges on both USB plugs.
 2. Measure resistance between 5 V and ground, and 3.3 V and ground. Neither may be a short.
-3. Power it from a current-limited USB supply and measure 3.3 V on the regulator's tab.
+3. Power it from a current-limited USB supply and measure 3.3 V on the regulator's output (C2).
 4. Hold PAIR, plug into a computer, and look for an Espressif USB device.
+
+### Checks
+
+`hardware/build.sh` stops if any of these fails:
+
+- electrical rules, layout rules and schematic-to-board match, in KiCad
+- `test/check_pins.py`: every important pin against tables copied from the datasheets
+- `test/simulate.py`: the power path in ngspice, with a strong host, a weak host and a long extension
+  cable, under full radio load. LTspice can open the circuits it writes to `build/`.
+
+These prove the design is consistent and has margin. Only a real board proves that it works.
 
 ### Change the board
 

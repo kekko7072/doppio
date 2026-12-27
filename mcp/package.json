@@ -1,6 +1,6 @@
 {
   "name": "doppio-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for Doppio: let an AI agent operate a real USB device.",
   "license": "SEE LICENSE IN ../LICENSE.md",
   "private": true,

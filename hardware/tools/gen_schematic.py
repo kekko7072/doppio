@@ -1,4 +1,4 @@
-"""Generate kicad/doppio-one.kicad_sch from design.py and KiCad's own symbols."""
+"""Generate kicad/D1001.kicad_sch from design.py and KiCad's own symbols."""
 import os
 import re
 import sys
@@ -7,11 +7,11 @@ from pathlib import Path
 
 from design import PARTS
 
-OUT = Path(__file__).resolve().parent.parent / "kicad" / "doppio-one.kicad_sch"
+OUT = Path(__file__).resolve().parent.parent / "kicad" / "D1001.kicad_sch"
 SYMBOLS = Path(os.environ.get(
     "KICAD_SYMBOL_DIR",
     "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"))
-PROJECT = "doppio-one"
+PROJECT = "D1001"
 
 
 def uid(name):  # stable ids keep regenerated files diffable
@@ -127,8 +127,8 @@ def main():
     grid = lambda v: round(round(v / 1.27) * 1.27, 4)
     items = [(r, *p[:6], *p[6]) for r, p in PARTS.items()]
     # Tell ERC that these rails are really powered (USB supplies them).
-    items += [(f"#FLG{i}", "power:PWR_FLAG", "PWR_FLAG", "", "", "", {"1": n}, 235 + 15 * i, 170)
-              for i, n in enumerate(["VBUS", "GND"], 1)]
+    items += [(f"#FLG{i}", "power:PWR_FLAG", "PWR_FLAG", "", "", "", {"1": n}, 220 + 15 * i, 170)
+              for i, n in enumerate(["VSYS", "VBUS_A", "GND"], 1)]
     for ref, lib_id, value, fp, lcsc, mpn, nets, x, y in items:
         sym, text = place(ref, lib_id, value, fp, lcsc, mpn, nets, grid(x), grid(y))
         libs[lib_id] = sym
@@ -136,7 +136,7 @@ def main():
     lib_text = "\n".join(dump(s, 1) for s in libs.values())
     OUT.write_text(
         f'(kicad_sch (version 20250114) (generator "doppio-gen") (uuid "{ROOT}") (paper "A4")\n'
-        f'(title_block (title "Doppio One") (rev "A") (company "vezz.io") '
+        f'(title_block (title "Doppio") (rev "D1001") (company "vezz.io") '
         f'(comment 1 "PolyForm Noncommercial 1.0.0 - commercial use needs permission"))\n'
         f'(lib_symbols\n{lib_text}\n)\n' + "\n".join(body) +
         '\n(sheet_instances (path "/" (page "1")))\n)\n')

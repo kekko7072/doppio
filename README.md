@@ -3,7 +3,7 @@
 **The Universal USB.** Plug a small dongle into any computer, console or machine, and
 your phone becomes its keyboard, trackpad or gamepad. Or let your AI agent drive it over MCP.
 
-![Doppio One board](hardware/render.png)
+![The Doppio D1001 board](hardware/render.png)
 
 Website and browser demo: [doppio.vezz.io](https://doppio.vezz.io)
 
@@ -18,8 +18,8 @@ Website and browser demo: [doppio.vezz.io](https://doppio.vezz.io)
 | Protocol, profiles | Specified, with shared test vectors |
 | App (iOS, Android, macOS, Windows, Linux, web) | Works against a simulated dongle |
 | MCP server (in the app and as a command) | Works against a simulated dongle |
-| Board, "Doppio One" | Designed, passes electrical and layout checks, **not yet manufactured** |
-| Firmware | **Not written yet**, so nothing works on real hardware today |
+| Board, model D1001 | Designed, passes electrical and layout checks, **not yet manufactured** |
+| Firmware (Rust) | Logic and MCP server written and tested on a PC. The part that drives the chip is **not written yet**, so nothing works on real hardware today |
 
 ## What makes it different
 
@@ -40,6 +40,9 @@ App or AI agent  --Bluetooth LE-->  Doppio (ESP32-S3)  --USB-->  any host
 
 In a browser: [doppio.vezz.io/app](https://doppio.vezz.io/app/), then "Try without hardware".
 
+Ready-made builds for Android, Linux, macOS and Windows are on the
+[releases page](https://github.com/kekko7072/doppio/releases).
+
 From source, with [Flutter](https://docs.flutter.dev/get-started/install) installed:
 
 ```bash
@@ -58,12 +61,32 @@ claude mcp add --transport http doppio http://192.168.1.20:8765/mcp --header "Au
 
 Without the app, [`mcp/`](mcp/) runs the same tools as a local command.
 
-## Hardware
+## Get one made
 
-The board has 15 parts, costing about $5.22 per board at JLCPCB's small-quantity prices
-(27 December 2026), before the bare board, assembly fees, shipping and tax. Order files are in
-[`hardware/jlcpcb/`](hardware/jlcpcb/) and the guide is in [docs/hardware.md](docs/hardware.md).
-An off-the-shelf ESP32-S3 SuperMini board is the planned no-solder alternative.
+There is no shop. The files in [`hardware/order/`](hardware/order/) are ready for a board maker,
+who solders everything. **No board has been built and tested yet**, so the first ones are at your own risk.
+
+**JLCPCB** (what the files are prepared for):
+
+1. Open [jlcpcb.com](https://jlcpcb.com), choose **Order Now** and upload `gerbers.zip`.
+2. Choose 5 boards and the colour **blue**. Leave everything else as it is.
+3. Turn on **PCB Assembly**: Standard, top side, 5 boards.
+4. Upload `bom.csv` and `cpl.csv`. Tick every line: J1, J2 and U1 may start unticked.
+5. In the preview, check that both plugs point outwards and U1 stays inside the board.
+6. Choose "Development Board" as the product description, then check out.
+
+On 27 December 2026 this was quoted at $115.23 for 5 boards, plus shipping and tax. The parts are
+about $5.55 of each board; most of the rest is fixed set-up cost.
+
+**Another maker** (PCBWay, Seeed Fusion, Elecrow, a local shop): send the same three files and ask for
+"2 layers, 1.6 mm, blue, turnkey assembly, top side". `bom.csv` lists manufacturer part numbers. Ask
+them to confirm the rotation of U1, U2, U3, J1 and J2 against the white marks, because makers count
+rotation differently.
+
+**Let your AI agent do it:** give it [`hardware/order/SKILL.md`](hardware/order/SKILL.md) and say
+"help me order a Doppio". It stops before paying.
+
+Details, first power-up and design notes: [docs/hardware.md](docs/hardware.md).
 
 ## Repository
 
@@ -74,9 +97,11 @@ An off-the-shelf ESP32-S3 SuperMini board is the planned no-solder alternative.
 | [`protocol/`](protocol/PROTOCOL.md) | Bluetooth protocol, the single source of truth |
 | [`profiles/`](profiles/) | Device profiles and their schema |
 | [`hardware/`](hardware/) | KiCad board, generated from one Python file |
-| [`firmware/`](firmware/) | ESP-IDF firmware (next) |
+| [`firmware/`](firmware/) | Rust firmware (in progress) |
 | [`docs/`](docs/) | Hardware, architecture |
 | [`site/`](site/) | doppio.vezz.io |
+
+Every folder has a `SKILL.md` with all the steps to work on it, for people and for AI agents.
 
 ## Roadmap
 

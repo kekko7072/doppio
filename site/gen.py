@@ -23,7 +23,7 @@ FAQ = [
     ("Is it free and open?",
      "The app and all the design files are free for noncommercial use, and you can change them. Commercial use, including of modified versions, needs permission. The source is public under the PolyForm Noncommercial license."),
     ("Will it use my phone's microphone and camera?",
-     "That is on the roadmap: first the microphone as a USB microphone, then the camera as a webcam. The chip's USB speed limits video to a modest resolution."),
+     "The camera scans QR codes and barcodes and types them. The microphone works through your phone keyboard's dictation; a real USB microphone is planned. A webcam is not planned."),
     ("Is it safe?",
      "Pairing is designed to need a press of the button on the dongle, and every key is released if the connection drops. Doppio is experimental and made for research, development and hobby use. Use it only on devices you own or are allowed to control, at your own risk."),
 ]
@@ -153,7 +153,7 @@ footer{{border-top:1px solid var(--line);padding-block:32px;font-size:15px;color
 <li><b>Designed</b><p>The D1001 board with USB-A and USB-C plugs, checked by software and not yet manufactured</p></li>
 <li><b>Written</b><p>The firmware. It passes its tests on a computer and an emulated chip, and has not run on a real board</p></li>
 <li><b>Next</b><p>First boards, then the App Store and Google Play</p></li>
-<li><b>Later</b><p>Your phone’s microphone and camera as USB devices, serial, storage and MIDI</p></li>
+<li><b>Later</b><p>Your phone’s microphone and location as USB devices, serial, storage and MIDI</p></li>
 </ul></div></section>
 
 <section id="faq"><div class="in"><h2>Questions</h2>{FAQ_HTML}</div></section>
@@ -180,7 +180,7 @@ Key facts:
 - Hardware: model D1001, USB-A plug on one end and USB-C plug on the other. 17 parts, about $5.55 in parts per board at JLCPCB small-quantity prices on 27 December 2026,
   before the bare board, assembly, shipping and tax.
 - License: PolyForm Noncommercial 1.0.0. Free for noncommercial use, including changes. Commercial use needs permission.
-- Planned: phone microphone and camera as USB devices, serial, storage, MIDI.
+- Planned: phone microphone and location as USB devices, serial, storage, MIDI.
 
 ## Docs
 

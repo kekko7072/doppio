@@ -5,6 +5,7 @@ import '../device/agent_server.dart';
 import '../device/client.dart';
 import 'access_details.dart';
 import 'dongle_agent_card.dart';
+import 'theme.dart';
 
 /// Starts the MCP server and shows what to give to the agent.
 class AgentTab extends StatelessWidget {
@@ -16,17 +17,16 @@ class AgentTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme, s = server;
+    final s = server;
     if (kIsWeb) {
-      return ListView(padding: const EdgeInsets.all(32), children: [
+      return PageList(title: 'Your AI agent', children: [
         const Text('Browsers cannot run a server. Install the phone or desktop app to connect an AI agent.'),
         DongleAgentCard(client: client),
       ]);
     }
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      Text('Let an AI agent use this USB device', style: t.titleLarge),
-      const SizedBox(height: 8),
-      const Text('The app becomes an MCP server on your local network. Give these details to your agent and keep the app open.'),
+    return PageList(title: 'Your AI agent', children: [
+      const Text('Let an agent use this USB device. The app becomes an MCP server on your local network: '
+          'give your agent the details below and keep the app open.'),
       const SizedBox(height: 16),
       FilledButton.icon(
         onPressed: busy ? null : onToggle,

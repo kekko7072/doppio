@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../device/client.dart';
 import '../device/library.dart';
 import 'connect_page.dart' show showError;
+import 'theme.dart';
 
 class MacrosTab extends StatefulWidget {
   const MacrosTab({super.key, required this.client, required this.library});
@@ -26,9 +27,9 @@ class _MacrosTabState extends State<MacrosTab> {
   Future<void> _toggleRecording() async {
     if (!widget.client.recording) {
       widget.client.startRecording();
-      return showError(context, 'Recording. Use the Control tab, then come back to stop.');
+      return showError(context, 'Recording. Go to Control, do your thing, then come back to stop.');
     }
-    final m = widget.client.stopRecording('Macro ${widget.library.macros.length + 1}');
+    final m = widget.client.stopRecording('Sequence ${widget.library.macros.length + 1}');
     if (m == null) return showError(context, 'Nothing was recorded');
     await widget.library.addMacro(m);
     if (mounted) setState(() {});
@@ -37,7 +38,7 @@ class _MacrosTabState extends State<MacrosTab> {
   @override
   Widget build(BuildContext context) {
     final c = widget.client;
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    return PageList(title: 'Record and replay', children: [
       FilledButton.icon(
         onPressed: c.ready || c.recording ? _toggleRecording : null,
         icon: Icon(c.recording ? Icons.stop : Icons.fiber_manual_record),
@@ -45,7 +46,7 @@ class _MacrosTabState extends State<MacrosTab> {
       ),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('Repeat until stopped'),
+        title: Text('Repeat until stopped', style: Theme.of(context).textTheme.titleMedium),
         value: _loop,
         onChanged: (v) => setState(() => _loop = v),
       ),
@@ -55,17 +56,17 @@ class _MacrosTabState extends State<MacrosTab> {
           icon: const Icon(Icons.stop),
           label: const Text('Stop playback'),
         ),
+      const SizedBox(height: 8),
       if (widget.library.macros.isEmpty)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 24),
-          child: Text('No macros yet. Playback runs on the dongle, so Bluetooth delays do not change the timing.'),
+          child: Text('Record what you do on the Control tab, then replay it with the same timing.'),
         ),
       for (final m in widget.library.macros)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(m.name),
-          subtitle: Text('${m.profileId}, ${m.steps.length} steps, ${(m.duration.inMilliseconds / 1000).toStringAsFixed(2)} s'),
-          leading: IconButton(
+        Tile(
+          title: m.name,
+          subtitle: '${m.profileId}, ${m.steps.length} steps, ${(m.duration.inMilliseconds / 1000).toStringAsFixed(2)} s',
+          leading: IconButton.filled(
             tooltip: 'Play ${m.name}',
             icon: const Icon(Icons.play_arrow),
             onPressed: c.ready && c.playingSlot == null && !c.recording

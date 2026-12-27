@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/agent_access.dart';
+import 'theme.dart';
 
 /// Everything to give to an agent, ready to copy.
 class AccessDetails extends StatelessWidget {
@@ -29,10 +30,9 @@ class _Copy extends StatelessWidget {
   final String label, value;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(label),
-        subtitle: SelectableText(value, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+  Widget build(BuildContext context) => Tile(
+        title: label,
+        subtitle: value,
         trailing: IconButton(
           tooltip: 'Copy ${label.toLowerCase()}',
           icon: const Icon(Icons.copy),

@@ -5,6 +5,7 @@ import '../core/profile.dart';
 import '../device/client.dart';
 import '../device/library.dart';
 import 'connect_page.dart' show showError;
+import 'theme.dart';
 
 String _id(int v) => '0x${v.toRadixString(16).padLeft(4, '0').toUpperCase()}';
 
@@ -38,14 +39,16 @@ class _ProfilesTabState extends State<ProfilesTab> {
     if (saved != null && mounted) setState(() {});
   }
 
+  static const _icons = {'keyboard': Icons.keyboard, 'mouse': Icons.mouse, 'gamepad': Icons.sports_esports};
+
   @override
-  Widget build(BuildContext context) => ListView(children: [
+  Widget build(BuildContext context) => PageList(children: [
         for (final p in [...widget.library.builtIn, ...widget.library.custom])
-          ListTile(
-            leading: Icon(widget.client.profile?.id == p.id ? Icons.check_circle : Icons.circle_outlined),
-            title: Text(p.name),
-            subtitle: Text('${p.description.isEmpty ? p.product : p.description}\nVID ${_id(p.vid)}  PID ${_id(p.pid)}'),
-            isThreeLine: true,
+          Tile(
+            leading: Icon(_icons[p.id] ?? Icons.usb, size: 28, color: Theme.of(context).colorScheme.primary),
+            title: p.name,
+            subtitle: '${p.description.isEmpty ? p.product : p.description}\nVID ${_id(p.vid)}  PID ${_id(p.pid)}',
+            chosen: widget.client.profile?.id == p.id,
             onTap: widget.client.connected ? () => _activate(p) : null,
             trailing: widget.library.source(p) == null
                 ? null
@@ -61,14 +64,8 @@ class _ProfilesTabState extends State<ProfilesTab> {
                     ),
                   ]),
           ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: OutlinedButton.icon(
-            onPressed: _edit,
-            icon: const Icon(Icons.add),
-            label: const Text('Add custom profile'),
-          ),
-        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(onPressed: _edit, icon: const Icon(Icons.add), label: const Text('Add custom profile')),
       ]);
 }
 
@@ -103,7 +100,13 @@ class _ProfileEditorState extends State<ProfileEditor> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
           title: const Text('Custom profile'),
-          actions: [TextButton(onPressed: _save, child: const Text('Save'))],
+          actions: [
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
+              onPressed: _save,
+              child: const Text('Save'),
+            ),
+          ],
         ),
         body: SafeArea(
           child: Column(children: [
@@ -121,7 +124,7 @@ class _ProfileEditorState extends State<ProfileEditor> {
                 enableSuggestions: false,
                 textAlignVertical: TextAlignVertical.top,
                 style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
-                decoration: const InputDecoration(border: InputBorder.none, contentPadding: EdgeInsets.all(16)),
+                decoration: const InputDecoration(filled: false, border: InputBorder.none, focusedBorder: InputBorder.none),
               ),
             ),
           ]),

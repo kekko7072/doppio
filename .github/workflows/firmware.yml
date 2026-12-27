@@ -68,3 +68,7 @@ jobs:
           release=https://github.com/espressif/qemu/releases/download/esp-develop-9.2.2-20261109
           curl -sfL $release/qemu-xtensa-softmmu-esp_develop_9.2.2_20261109-x86_64-linux-gnu.tar.xz | tar -xJ
       - run: PATH="$PWD/qemu/bin:$PATH" firmware/emulate.sh out
+      # Checks the script that makes the release image.
+      - uses: actions/download-artifact@v8
+        with: { name: firmware-board, path: board }
+      - run: firmware/image.sh board image.bin && ls -l image.bin

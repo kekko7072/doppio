@@ -5,9 +5,12 @@ on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: [.github/workflows/release.yml, .github/workflows/firmware.yml, app/pubspec.yaml, "app/android/**", "app/macos/**", "app/linux/**", "app/windows/**"]
+    paths: [.github/workflows/release.yml, app/pubspec.yaml, "app/android/**", "app/macos/**", "app/linux/**", "app/windows/**"]
 permissions:
   contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   app:
     strategy:
@@ -62,7 +65,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: files, path: out/, if-no-files-found: error }
 
+  # ci.yml already compiles the firmware for pull requests.
   firmware:
+    if: github.event_name == 'push'
     uses: ./.github/workflows/firmware.yml
 
   firmware-image:

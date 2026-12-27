@@ -40,6 +40,9 @@ App or AI agent  --Bluetooth LE-->  Doppio (ESP32-S3)  --USB-->  any host
 
 In a browser: [doppio.vezz.io/app](https://doppio.vezz.io/app/), then "Try without hardware".
 
+Ready-made builds for Android, Linux, macOS and Windows are on the
+[releases page](https://github.com/kekko7072/doppio/releases).
+
 From source, with [Flutter](https://docs.flutter.dev/get-started/install) installed:
 
 ```bash

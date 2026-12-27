@@ -35,7 +35,5 @@ flutter test integration_test -d DEVICE        # the whole app on a phone or sim
 
 ## Release
 
-1. Set `version` in `pubspec.yaml` and add it to `../CHANGELOG.md`.
-2. Pushing a `v*` tag builds every platform and attaches the files to a GitHub release.
-3. App Store and Google Play uploads start only by hand: see `../docs/releasing.md`.
-   Do not upload before the owner has tested the app with real hardware.
+Follow `../docs/releasing.md`. Do not upload to the App Store or Google Play before the owner has
+tested the app with a real board.

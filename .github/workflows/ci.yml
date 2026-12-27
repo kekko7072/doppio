@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: app } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - run: flutter pub get --enforce-lockfile
@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: mcp } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm ci --omit=optional
       - run: npm test
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     container: { image: "kicad/kicad:10.0.9", options: --user root }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: apt-get update && apt-get install -y --no-install-recommends ngspice
       - name: Tell KiCad where its own libraries are
         run: mkdir -p ~/.config/kicad/10.0 && cp /usr/share/kicad/template/*-lib-table ~/.config/kicad/10.0/
@@ -41,5 +41,5 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: firmware/core } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: cargo test --locked

@@ -1,0 +1,83 @@
+name: Release
+# A v* tag builds everything and publishes a GitHub release.
+# A pull request that touches this file or the app's platform folders only tests the builds.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: [.github/workflows/release.yml, app/pubspec.yaml, "app/android/**", "app/macos/**", "app/linux/**", "app/windows/**"]
+permissions:
+  contents: read
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: android, os: ubuntu-latest }
+          - { name: linux, os: ubuntu-latest }
+          - { name: web, os: ubuntu-latest }
+          - { name: windows, os: windows-latest }
+          - { name: macos, os: macos-latest }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { working-directory: app, shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.name == 'android'
+        uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - if: matrix.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build libgtk-3-dev
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get --enforce-lockfile
+      - run: mkdir -p ../out
+      - if: matrix.name == 'android'
+        run: flutter build apk --release && cp build/app/outputs/flutter-apk/app-release.apk ../out/Doppio-android.apk
+      - if: matrix.name == 'linux'
+        run: flutter build linux --release && tar -czf ../out/Doppio-linux-x64.tar.gz -C build/linux/x64/release/bundle .
+      - if: matrix.name == 'web'
+        run: flutter build web --release && tar -czf ../out/Doppio-web.tar.gz -C build/web .
+      - if: matrix.name == 'windows'
+        run: flutter build windows --release && cd build/windows/x64/runner/Release && 7z a "$GITHUB_WORKSPACE/out/Doppio-windows-x64.zip" .
+      - if: matrix.name == 'macos'
+        run: flutter build macos --release && ditto -c -k --keepParent build/macos/Build/Products/Release/*.app ../out/Doppio-macos.zip
+      - uses: actions/upload-artifact@v7
+        with: { name: "app-${{ matrix.name }}", path: out/, if-no-files-found: error }
+
+  files:
+    name: board and MCP
+    runs-on: ubuntu-latest
+    container: { image: "kicad/kicad:10.0.9", options: --user root }
+    steps:
+      - uses: actions/checkout@v7
+      - run: apt-get update && apt-get install -y --no-install-recommends ngspice zip
+      - run: mkdir -p ~/.config/kicad/10.0 && cp /usr/share/kicad/template/*-lib-table ~/.config/kicad/10.0/
+      - run: hardware/check.sh
+      - run: |
+          mkdir out
+          (cd hardware/order && zip "$GITHUB_WORKSPACE/out/Doppio-D1001-order-files.zip" gerbers.zip bom.csv cpl.csv SKILL.md)
+          zip -r out/doppio-mcp.zip mcp LICENSE.md
+      - uses: actions/upload-artifact@v7
+        with: { name: files, path: out/, if-no-files-found: error }
+
+  publish:
+    if: github.event_name == 'push'
+    needs: [app, files]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: out, merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "^version: $version+" app/pubspec.yaml || { echo "app/pubspec.yaml is not at $version"; exit 1; }
+          awk -v h="## $version " 'index($0, h) == 1 {on=1; next} /^## /{on=0} on' CHANGELOG.md > notes.md
+          grep -q . notes.md || { echo "CHANGELOG.md has no entry for $version"; exit 1; }
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          # Everything before 1.0.0 is a preview.
+          [ "${version%%.*}" = 0 ] && pre=--prerelease || pre=
+          gh release create "$GITHUB_REF_NAME" out/* --title "Doppio $version" --notes-file notes.md $pre

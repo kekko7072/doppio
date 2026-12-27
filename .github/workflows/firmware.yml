@@ -53,6 +53,7 @@ jobs:
   emulate:
     name: run on an emulated chip
     needs: build
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

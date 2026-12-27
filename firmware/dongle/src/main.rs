@@ -1,4 +1,5 @@
 //! Doppio on the D1001 board. Decisions live in `doppio-core`; this crate only drives the chip.
+#![allow(unexpected_cfgs)] // from the esp_app_desc macro
 #[cfg(feature = "emulator")]
 mod emulator;
 #[cfg(not(feature = "emulator"))]

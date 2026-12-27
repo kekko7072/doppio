@@ -4,7 +4,7 @@ use esp_idf_svc::sys::{self, esp_timer_get_time as now_us};
 use esp32_nimble::enums::{AuthReq, SecurityIOCap};
 use esp32_nimble::utilities::{BleUuid, mutex::Mutex as BleMutex};
 use esp32_nimble::{BLEAdvertisementData, BLECharacteristic, BLEDevice, NimbleProperties, uuid128};
-use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering::SeqCst};
+use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 use std::sync::mpsc::{Receiver, SyncSender, TrySendError, sync_channel};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
@@ -41,7 +41,7 @@ struct Bond {
 
 static LINK: Mutex<Option<Link>> = Mutex::new(None);
 static TRUSTED: Mutex<Vec<Bond>> = Mutex::new(Vec::new());
-static WINDOW_ENDS: AtomicI64 = AtomicI64::new(0);
+static WINDOW_ENDS: Mutex<i64> = Mutex::new(0);
 static WAITING: AtomicUsize = AtomicUsize::new(0);
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -67,17 +67,17 @@ fn stored_bonds() -> Vec<Bond> {
 }
 
 pub fn open_window() {
-    WINDOW_ENDS.store(now() + WINDOW_US, SeqCst);
+    *lock(&WINDOW_ENDS) = now() + WINDOW_US;
 }
 pub fn window_open() -> bool {
-    now() < WINDOW_ENDS.load(SeqCst)
+    now() < *lock(&WINDOW_ENDS)
 }
 pub fn connected() -> bool {
     lock(&LINK).as_ref().is_some_and(|l| l.trusted)
 }
 
 pub fn forget_everyone() {
-    WINDOW_ENDS.store(0, SeqCst);
+    *lock(&WINDOW_ENDS) = 0;
     lock(&TRUSTED).clear();
     if let Some(l) = lock(&LINK).as_mut() {
         l.trusted = false;
@@ -118,7 +118,7 @@ fn admit(handle: u16, peer: sys::ble_addr_t) -> bool {
                 unsafe { sys::ble_gap_unpair(&address) };
             }
             trusted.push(b);
-            WINDOW_ENDS.store(0, SeqCst);
+            *lock(&WINDOW_ENDS) = 0;
             true
         }
         _ => false,

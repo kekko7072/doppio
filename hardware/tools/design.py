@@ -78,3 +78,7 @@ NOTCH = (LEFT + 2.03, PLUGS - 4.6, PLUGS + 4.6)  # for the USB-C plug: depth, to
 # JLCPCB's idea of a part's centre and zero angle can differ from KiCad's.
 # Correction for its placement file: (right mm, down mm, degrees counterclockwise). Seen in its preview.
 JLCPCB_FIX = {"U1": (0, 2.55, 0), "U2": (0, 0, -90), "U3": (0, 0, -90)}
+
+# 3D models KiCad does not ship, made by gen_models.py. Pictures only: they change nothing on the board.
+MODELS = {"U1": "ESP32-S3-MINI-1", "J1": "USB_C_Plug_G-Switch_GT-USB-8016A",
+          "J2": "USB_A_Plug_XUNPU_USB-212-BCW", "SW1": "SW_Push_1P1T_XKB_TS-1187A"}

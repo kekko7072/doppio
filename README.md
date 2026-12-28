@@ -3,7 +3,7 @@
 **The Universal USB.** Plug a small dongle into any computer, console or machine, and
 your phone becomes its keyboard, trackpad, gamepad or GPS receiver. Or let your AI agent drive it over MCP.
 
-![The Doppio D1001 board](hardware/render.png)
+![Computer render of the assembled Doppio D1001 board](hardware/render.png)
 
 Website and browser demo: [doppio.vezz.io](https://doppio.vezz.io)
 

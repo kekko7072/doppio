@@ -2,6 +2,7 @@
 
   gen_board.py place   -> places parts and writes a Specctra .dsn for the autorouter
   gen_board.py finish  -> imports the routed .ses, pours ground, saves the board
+  gen_board.py models  -> only updates the 3D models on the finished board
 """
 import os
 import re
@@ -10,7 +11,7 @@ from pathlib import Path
 
 import pcbnew as pn
 
-from design import ANTENNA_BOTTOM, BOARD, CORNER, NOTCH, PARTS
+from design import ANTENNA_BOTTOM, BOARD, CORNER, MODELS, NOTCH, PARTS
 
 HERE = Path(__file__).resolve().parent.parent
 PCB, WORK = HERE / "kicad" / "D1001.kicad_pcb", HERE / "build"
@@ -82,6 +83,21 @@ def outline(b):
         b.Add(s)
 
 
+def dress(b):
+    """Point the parts KiCad has no 3D model for at our own."""
+    for ref, name in MODELS.items():
+        m = pn.FP_3DMODEL()
+        m.m_Filename = f"${{KIPRJMOD}}/../lib/doppio.3dshapes/{name}.wrl"
+        models = b.FindFootprintByReference(ref).Models()
+        models.clear(); models.append(m)
+
+
+def models():
+    b = pn.LoadBoard(str(PCB))
+    dress(b)
+    pn.SaveBoard(str(PCB), b)
+
+
 def place():
     b = pn.NewBoard(str(PCB))
     ds = b.GetDesignSettings()
@@ -123,6 +139,7 @@ def place():
                 name = UNUSED[ref, num]
                 nets[name] = pn.NETINFO_ITEM(b, name); b.Add(nets[name]); p.SetNet(nets[name])
         b.Add(f)
+    dress(b)
     outline(b)
     for text, x, y, size, layer in TEXTS:
         t = pn.PCB_TEXT(b); t.SetText(text); t.SetPosition(vec(x, y)); t.SetLayer(layer)
@@ -178,11 +195,11 @@ def finish():
 \t\t(stackup
 \t\t\t{mask.format("F", "Top")}
 \t\t\t(layer "F.Cu" (type "copper") (thickness 0.035))
-\t\t\t(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+\t\t\t(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (color "FR4 natural") (epsilon_r 4.5) (loss_tangent 0.02))
 \t\t\t(layer "B.Cu" (type "copper") (thickness 0.035))
 \t\t\t{mask.format("B", "Bottom")}
 \t\t\t(copper_finish "HAL lead-free")
 \t\t)""", 1))
 
 
-{"place": place, "finish": finish}[sys.argv[1]]()
+{"place": place, "finish": finish, "models": models}[sys.argv[1]]()

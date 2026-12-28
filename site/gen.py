@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "public"
 URL, REPO = "https://doppio.vezz.io", "https://github.com/kekko7072/doppio"
-UPDATED = "2026-12-27"
+UPDATED = "2026-12-28"
 TITLE = "Doppio: turn your phone into a USB keyboard, trackpad and gamepad"
 DESC = ("Doppio by vezz.io is a tiny USB dongle that makes your phone a real wired keyboard, trackpad or gamepad "
         "for any computer or machine, and lets AI agents control it over MCP. Free app, public design files.")
@@ -144,7 +144,7 @@ footer{{border-top:1px solid var(--line);padding-block:32px;font-size:15px;color
 
 <section id="hardware"><div class="in two">
 <div><h2>As simple and cheap as it can be</h2><div class="price">$5.55</div><p>in parts per board: 17 parts around one ESP32-S3 module, at JLCPCB’s small-quantity prices on 27 December 2026. The bare board, assembly, shipping and tax come on top.</p><p>USB-A on one end, USB-C on the other, in 37 × 22 mm plus the plugs. The schematic, layout and ready-to-upload order files are public. <a href="{REPO}#get-one-made">How to get one made</a></p></div>
-<figure><img src="/board.png" width="1160" height="760" loading="lazy" alt="3D render of the blue Doppio D1001 circuit board"><figcaption>Model D1001. The radio module, both plugs and the button have no 3D model, so the render shows only their pads.</figcaption></figure>
+<figure><img src="/board.png" width="1568" height="872" loading="lazy" alt="3D render of the assembled Doppio D1001: a small blue board with a USB-C plug on one end, a USB-A plug on the other, the radio module in the middle and a button beside it"><figcaption>Model D1001, fully assembled. This is a computer render: no board has been made yet.</figcaption></figure>
 </div></section>
 
 <section class="pale"><div class="in"><h2>Where it stands</h2>

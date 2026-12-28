@@ -65,6 +65,9 @@ These prove the design is consistent and has margin. Only a real board proves th
 regenerates the schematic, board and order files, and stops if a check fails. Autorouting can
 differ between runs, so look at the board again after each rebuild.
 
+KiCad has no 3D model for the module, the plugs or the button. `tools/gen_models.py` draws them from
+their datasheets, and `render.sh` makes the picture of the assembled board.
+
 ## USB vendor and product IDs
 
 The included profiles use pid.codes' shared **test** IDs (`0x1209`, `0x0001` to `0x0003`).

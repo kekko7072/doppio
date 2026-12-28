@@ -7,6 +7,7 @@ cd "$(dirname "$0")"
 : "${FREEROUTING_JAR:?set FREEROUTING_JAR to the freerouting .jar (github.com/freerouting/freerouting)}"
 export FREEROUTING_JAR JAVA="${JAVA:-java}"   # freerouting 2.2 needs Java 25 or newer
 mkdir -p build
+python3 tools/gen_models.py
 python3 tools/gen_schematic.py
 kicad-cli sch erc --severity-all --exit-code-violations -o build/erc.rpt kicad/D1001.kicad_sch
 kicad-cli sch export netlist -o build/D1001.net kicad/D1001.kicad_sch
@@ -14,4 +15,5 @@ kicad-cli sch export netlist -o build/D1001.net kicad/D1001.kicad_sch
 python3 tools/route.py
 "$KICAD_PYTHON" tools/gen_board.py finish
 python3 tools/fab.py
+./render.sh
 ./check.sh

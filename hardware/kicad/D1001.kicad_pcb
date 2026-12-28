@@ -35,12 +35,34 @@
 	)
 	(setup
 		(stackup
-			(layer "F.Mask" (type "Top Solder Mask") (color "Blue") (thickness 0.01))
-			(layer "F.Cu" (type "copper") (thickness 0.035))
-			(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
-			(layer "B.Cu" (type "copper") (thickness 0.035))
-			(layer "B.Mask" (type "Bottom Solder Mask") (color "Blue") (thickness 0.01))
+			(layer "F.Mask"
+				(type "Top Solder Mask")
+				(color "Blue")
+				(thickness 0.01)
+			)
+			(layer "F.Cu"
+				(type "copper")
+				(thickness 0.035)
+			)
+			(layer "dielectric 1"
+				(type "core")
+				(color "FR4 natural")
+				(thickness 1.51)
+				(material "FR4")
+				(epsilon_r 4.5)
+				(loss_tangent 0.02)
+			)
+			(layer "B.Cu"
+				(type "copper")
+				(thickness 0.035)
+			)
+			(layer "B.Mask"
+				(type "Bottom Solder Mask")
+				(color "Blue")
+				(thickness 0.01)
+			)
 			(copper_finish "HAL lead-free")
+			(dielectric_constraints no)
 		)
 		(pad_to_mask_clearance 0)
 		(allow_soldermask_bridges_in_footprints no)
@@ -599,6 +621,17 @@
 			(uuid "6675e648-0cff-421d-869e-f1f2b59b368f")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../lib/doppio.3dshapes/USB_C_Plug_G-Switch_GT-USB-8016A.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
@@ -1950,7 +1983,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/RF_Module.3dshapes/ESP32-S2-MINI-1.step"
+		(model "${KIPRJMOD}/../lib/doppio.3dshapes/ESP32-S3-MINI-1.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -2306,6 +2339,17 @@
 			(uuid "52fc3419-61c8-4988-be77-0ddb70972d12")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../lib/doppio.3dshapes/USB_A_Plug_XUNPU_USB-212-BCW.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Package_TO_SOT_SMD:SOT-23-5"
 		(layer "F.Cu")
@@ -4536,7 +4580,7 @@
 			(uuid "41938abe-6702-47fd-90a8-00f57158d7d0")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Button_Switch_SMD.3dshapes/SW_Push_1P1T_XKB_TS-1187A.step"
+		(model "${KIPRJMOD}/../lib/doppio.3dshapes/SW_Push_1P1T_XKB_TS-1187A.wrl"
 			(offset
 				(xyz 0 0 0)
 			)

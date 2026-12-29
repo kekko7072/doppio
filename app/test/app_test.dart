@@ -1,5 +1,7 @@
+import 'package:doppio/device/client.dart';
 import 'package:doppio/device/library.dart';
 import 'package:doppio/main.dart';
+import 'package:doppio/ui/control_tab.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +18,20 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Ready'), findsOneWidget);
+    for (final label in ['Left', 'Up', 'Down', 'Right', 'Win / Cmd']) {
+      expect(find.text(label), findsOneWidget);
+    }
+
+    Future<void> checkDirection(DongleClient client, String label, String pressed, String released) async {
+      final before = client.log.length;
+      await tester.tap(find.text(label));
+      await tester.pump();
+      final reports = client.log.skip(before).where((entry) => entry.kind == LogKind.sent).map((entry) => entry.text);
+      expect(reports, [pressed, released]);
+    }
+
+    final keyboard = tester.widget<KeyboardPanel>(find.byType(KeyboardPanel)).client;
+    await checkDirection(keyboard, 'Left', '#0 00 00 50 00 00 00 00 00', '#0 00 00 00 00 00 00 00 00');
 
     Future<void> tab(String name) async {
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(name)));
@@ -45,6 +61,11 @@ void main() {
       expect(tester.takeException(), isNull);
     }
     expect(find.text('Left stick'), findsOneWidget);
+    for (final direction in ['Left', 'Up', 'Down', 'Right']) {
+      expect(find.text(direction), findsOneWidget);
+    }
+    final gamepad = tester.widget<GamepadPanel>(find.byType(GamepadPanel)).client;
+    await checkDirection(gamepad, 'Right', '#0 00 00 03 00 00 00 00', '#0 00 00 00 00 00 00 00');
     await tester.tap(find.byTooltip('Log'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

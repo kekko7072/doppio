@@ -98,12 +98,13 @@ class KeyboardPanel extends StatefulWidget {
 }
 
 class _KeyboardPanelState extends State<KeyboardPanel> {
-  static const _mods = {'Ctrl': Mod.ctrl, 'Shift': Mod.shift, 'Alt': Mod.alt, 'Win / ⌘': Mod.gui};
-  /// Rows of keys: label, code and relative width.
+  static const _mods = {'Ctrl': Mod.ctrl, 'Shift': Mod.shift, 'Alt': Mod.alt, 'Win / Cmd': Mod.gui};
+  /// Rows of keys: label, code and relative width. Use plain-text direction
+  /// names rather than Unicode arrows that may be missing in web fonts.
   static final _rows = <List<(String, int, int)>>[
     [('Esc', HidKey.escape, 2), ('Tab', HidKey.tab, 2), ('Caps', HidKey.capsLock, 2), ('Delete', HidKey.delete, 2)],
     [('Space', HidKey.space, 4), ('Backspace', HidKey.backspace, 2), ('Enter', HidKey.enter, 2)],
-    [('←', HidKey.left, 2), ('↑', HidKey.up, 2), ('↓', HidKey.down, 2), ('→', HidKey.right, 2)],
+    [('Left', HidKey.left, 2), ('Up', HidKey.up, 2), ('Down', HidKey.down, 2), ('Right', HidKey.right, 2)],
     for (final first in [0, 6]) [for (var i = first; i < first + 6; i++) ('F${i + 1}', 0x3A + i, 1)],
   ];
   final _text = TextEditingController();
@@ -373,8 +374,8 @@ class _GamepadPanelState extends State<GamepadPanel> {
 
   /// Hat values run clockwise from up = 1. Zero means released.
   int get _hat {
-    final x = (_dpad.contains('→') ? 1 : 0) - (_dpad.contains('←') ? 1 : 0);
-    final y = (_dpad.contains('↓') ? 1 : 0) - (_dpad.contains('↑') ? 1 : 0);
+    final x = (_dpad.contains('Right') ? 1 : 0) - (_dpad.contains('Left') ? 1 : 0);
+    final y = (_dpad.contains('Down') ? 1 : 0) - (_dpad.contains('Up') ? 1 : 0);
     return const [
       [8, 1, 2],
       [7, 0, 3],
@@ -420,7 +421,7 @@ class _GamepadPanelState extends State<GamepadPanel> {
   @override
   Widget build(BuildContext context) => PageList(children: [
         Wrap(alignment: WrapAlignment.spaceBetween, runSpacing: 24, children: [
-          _cross(_arrow('↑'), _arrow('←'), _arrow('→'), _arrow('↓')),
+          _cross(_arrow('Up'), _arrow('Left'), _arrow('Right'), _arrow('Down')),
           _cross(_button(4), _button(3), _button(2), _button(1)),
         ]),
         const SizedBox(height: 24),

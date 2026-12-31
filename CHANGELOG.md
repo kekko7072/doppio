@@ -4,6 +4,21 @@ Versions follow [Semantic Versioning](https://semver.org). Nothing here has been
 
 ## Unreleased
 
+## 0.5.0 - 2026-12-31
+
+Desktop packages and groundwork for the app stores. Still not tested on real hardware.
+
+### Added
+- The connect screen shows a design render of the D1001 and links to its build guide
+- Releases include a Linux Snap, marked as a development build
+- Android bundles can be signed with a private upload key for Google Play
+
+### Changed
+- The Windows and macOS apps are now named `Doppio.exe` and `Doppio.app`
+
+### Fixed
+- Keyboard and gamepad direction labels in the browser
+
 ## 0.4.0 - 2026-12-27
 
 The app gets its own look and uses more of the phone. Still not tested on real hardware.

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Doppio
+Comment=Control a USB host through a Doppio dongle
+Exec=doppio
+Icon=${SNAP}/meta/gui/doppio.png
+Terminal=false
+Type=Application
+Categories=Utility;

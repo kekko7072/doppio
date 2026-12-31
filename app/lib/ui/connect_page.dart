@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:universal_ble/universal_ble.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../device/ble_link.dart';
 import '../device/client.dart';
@@ -27,6 +28,7 @@ class ConnectPage extends StatefulWidget {
 }
 
 class _ConnectPageState extends State<ConnectPage> {
+  static final _buildGuide = Uri.parse('https://github.com/kekko7072/doppio/blob/main/docs/hardware.md');
   final _found = <String, BleDevice>{};
   StreamSubscription<BleDevice>? _scan;
   Timer? _timeout;
@@ -80,6 +82,12 @@ class _ConnectPageState extends State<ConnectPage> {
       await client?.disconnect();
       client?.dispose();
       if (mounted) setState(() => _connecting = false);
+    }
+  }
+
+  Future<void> _openBuildGuide() async {
+    if (!await launchUrl(_buildGuide, mode: LaunchMode.externalApplication) && mounted) {
+      showError(context, 'Could not open the D1001 build guide');
     }
   }
 
@@ -173,6 +181,28 @@ class _ConnectPageState extends State<ConnectPage> {
                         ),
                       ),
                     ),
+                  const SizedBox(height: 20),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Meet the D1001', style: t.titleMedium?.copyWith(color: white)),
+                      const SizedBox(height: 6),
+                      Text(
+                        'A small Bluetooth-to-USB dongle for machines that cannot pair with a phone. '
+                        'This is a design render; the first boards are still being built.',
+                        style: t.bodyMedium?.copyWith(color: white),
+                      ),
+                      const SizedBox(height: 8),
+                      Image.asset('assets/hardware/d1001-render.png', height: wide ? 250 : 170, fit: BoxFit.contain,
+                          semanticLabel: 'Design render of the D1001 dongle with USB connectors and pair button'),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(foregroundColor: white),
+                        onPressed: _openBuildGuide,
+                        icon: const Icon(Icons.open_in_new),
+                        label: const Text('Build the D1001 from the repository'),
+                      ),
+                    ]),
+                  ),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 560),
                     child: Text(

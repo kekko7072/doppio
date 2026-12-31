@@ -1,4 +1,6 @@
 // Runs the real app on a phone or simulator: flutter test integration_test -d DEVICE
+// On an iOS simulator, first allow the camera: xcrun simctl privacy DEVICE grant camera io.vezz.doppio
+// Port 8765 must be free; a simulator shares the computer's ports.
 import 'package:doppio/device/library.dart';
 import 'package:doppio/main.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,12 +25,49 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Hi');
     await tester.tap(find.text('Type it'));
     await settle();
-    for (final name in ['Mouse', 'Gamepad']) {
-      await tester.tap(find.text(name)); // the switch in the top bar
-      await settle();
-      await tab('Control');
-      expect(tester.takeException(), isNull);
-    }
+    await tester.tap(find.byTooltip('Scan a code'));
+    await settle();
+    expect(find.text('Scan a code'), findsOneWidget);
+    await tester.pageBack();
+    await settle();
+
+    await tester.tap(find.text('Mouse'));
+    await settle();
+    expect(find.text('Trackpad'), findsOneWidget);
+    await tab('Sequences');
+    await tester.tap(find.text('Record'));
+    await settle();
+    await tab('Control');
+    await tester.drag(find.text('Trackpad'), const Offset(40, 20));
+    await settle();
+    await tab('Sequences');
+    await tester.tap(find.textContaining('Stop recording'));
+    await settle();
+    expect(find.text('Sequence 1'), findsOneWidget);
+    await tester.tap(find.byTooltip('Play Sequence 1'));
+    await settle();
+    await tester.tap(find.byTooltip('Delete Sequence 1'));
+    await settle();
+
+    await tab('Control');
+    await tester.tap(find.text('Gamepad'));
+    await settle();
+    expect(find.text('Left stick'), findsOneWidget);
+    await tester.ensureVisible(find.text('Steer by tilting the phone'));
+    await tester.tap(find.text('Steer by tilting the phone'));
+    await settle();
+    await tester.tap(find.text('Steer by tilting the phone'));
+    await settle();
+    await tester.tap(find.text('GPS'));
+    await settle();
+    expect(find.text('Share my position'), findsOneWidget);
+    await tester.tap(find.byTooltip('More devices'));
+    await settle();
+    expect(find.text('Devices'), findsOneWidget);
+    await tester.pageBack();
+    await settle();
+    expect(tester.takeException(), isNull);
+
     await tab('Agent');
     await tester.tap(find.text('Start MCP server'));
     await settle();

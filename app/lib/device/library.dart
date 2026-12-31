@@ -17,6 +17,10 @@ class Library {
   final macros = <Macro>[];
   final _customJson = <String, String>{};
 
+  /// The port the user picked for the MCP server, or null for the usual one.
+  int? get agentPort => _prefs.getInt('agentPort');
+  Future<void> setAgentPort(int port) => _prefs.setInt('agentPort', port);
+
   static Future<Library> load() async {
     final lib = Library._(await SharedPreferences.getInstance(), [
       for (final id in builtInIds)

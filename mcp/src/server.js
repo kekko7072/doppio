@@ -42,7 +42,7 @@ export function loadBuiltIns() {
 
 /** connect: () => Promise<Dongle>. profiles: shared array, extended by load_custom_profile. */
 export function createServer({ connect, profiles }) {
-  const server = new McpServer({ name: 'doppio', version: '0.5.0' }, {
+  const server = new McpServer({ name: 'doppio', version: '0.6.0' }, {
     instructions:
       'Doppio is a physical USB device plugged into a host computer. These tools press real keys and ' +
       'move a real pointer on that host, and you cannot see its screen here. Pick a profile first. ' +

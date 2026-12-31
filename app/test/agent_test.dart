@@ -78,6 +78,19 @@ void main() {
     expect(sent().last, '#0 00 00 00 00 00 00 00 00');
   });
 
+  test('a port in use is reported, and another one is suggested', () async {
+    final taken = Uri.parse(server.url).port;
+    await expectLater(
+      AgentServer.start(dongle, await Library.load(), localOnly: true, port: taken),
+      throwsA(isA<PortInUse>().having((e) => e.port, 'port', taken)),
+    );
+    final free = await AgentServer.freePortAfter(taken);
+    expect(free, isNot(taken));
+    final other = await AgentServer.start(dongle, await Library.load(), localOnly: true, port: free);
+    expect(Uri.parse(other.url).port, free);
+    await other.stop();
+  });
+
   test('the key dies with the server', () async {
     final url = Uri.parse(server.url);
     await server.stop();

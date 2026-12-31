@@ -1,5 +1,5 @@
 name: doppio
-version: '0.5.0'
+version: '0.6.0'
 summary: Control USB devices from your phone or computer
 description: |
   Doppio connects to a compatible D1001 USB dongle over Bluetooth.

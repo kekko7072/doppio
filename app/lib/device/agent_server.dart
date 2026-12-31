@@ -12,6 +12,15 @@ import '../core/macro.dart';
 import 'client.dart';
 import 'library.dart';
 
+/// Another program already uses the port the MCP server asked for.
+class PortInUse implements Exception {
+  const PortInUse(this.port);
+  final int port;
+
+  @override
+  String toString() => 'Port $port is in use';
+}
+
 /// Lets an AI agent on the same network use the connected dongle through MCP.
 /// The phone or computer running the app is the server; nothing goes through a cloud.
 class AgentServer {
@@ -53,7 +62,17 @@ class AgentServer {
           _same(utf8.encode(request.headers.value(HttpHeaders.authorizationHeader) ?? ''), expected),
     );
     self = AgentServer._(client, library, http, token, hosts);
-    await http.start();
+    try {
+      await http.start();
+    } on SocketException catch (e) {
+      // "Address already in use" on Apple systems, Linux and Android, and Windows.
+      // Dart has its own message, without a code, when this same process holds the port.
+      final os = e.osError;
+      if (const [48, 98, 10048].contains(os?.errorCode) || (os?.message.contains('shared flag') ?? false)) {
+        throw PortInUse(port);
+      }
+      rethrow;
+    }
     return self;
   }
 
@@ -62,6 +81,22 @@ class AgentServer {
     if (!_client.connected) return;
     await _client.stopMacro();
     await _client.releaseAll();
+  }
+
+  /// The first free port after [taken], to suggest to the user.
+  static Future<int> freePortAfter(int taken) async {
+    for (var port = taken + 1; port <= min(taken + 50, 65535); port++) {
+      try {
+        await (await ServerSocket.bind(InternetAddress.anyIPv4, port)).close();
+        return port;
+      } on SocketException {
+        continue;
+      }
+    }
+    final any = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
+    final port = any.port;
+    await any.close();
+    return port;
   }
 
   static Future<List<String>> _addresses() async {
@@ -102,7 +137,7 @@ class AgentServer {
 
   McpServer _build() {
     final server = McpServer(
-      const Implementation(name: 'doppio', version: '0.5.0'),
+      const Implementation(name: 'doppio', version: '0.6.0'),
       options: const McpServerOptions(
         instructions: 'Doppio is a physical USB device plugged into a host computer. These tools press real keys '
             'and move a real pointer on that host, and you cannot see its screen here. Switching profile unplugs '

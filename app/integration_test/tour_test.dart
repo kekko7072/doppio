@@ -1,6 +1,5 @@
 // Runs the real app on a phone or simulator: flutter test integration_test -d DEVICE
 // On an iOS simulator, first allow the camera: xcrun simctl privacy DEVICE grant camera io.vezz.doppio
-// Port 8765 must be free; a simulator shares the computer's ports.
 import 'package:doppio/device/library.dart';
 import 'package:doppio/main.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,6 +70,10 @@ void main() {
     await tab('Agent');
     await tester.tap(find.text('Start MCP server'));
     await settle();
+    if (find.textContaining('is in use').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Start')); // a simulator shares the computer's ports: take the suggested one
+      await settle();
+    }
     expect(find.textContaining('/mcp'), findsWidgets);
     await tester.tap(find.byTooltip('Log'));
     await settle();

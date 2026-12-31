@@ -9,6 +9,7 @@ import 'connect_page.dart' show showError;
 import 'control_tab.dart';
 import 'log_tab.dart';
 import 'macros_tab.dart';
+import 'port_dialog.dart';
 import 'profiles_tab.dart';
 import 'theme.dart';
 
@@ -30,7 +31,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     try {
       final running = _agent;
       if (running == null) {
-        final started = await AgentServer.start(widget.client, widget.library);
+        final started = await _startAgent();
+        if (started == null) return;
         if (!mounted) return await started.stop();
         _agent = started;
       } else {
@@ -42,6 +44,33 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     } finally {
       if (mounted) setState(() => _agentBusy = false);
     }
+  }
+
+  int get _agentPort => widget.library.agentPort ?? AgentServer.defaultPort;
+
+  /// Asks for another port as long as the chosen one is taken. Null when the user gives up.
+  Future<AgentServer?> _startAgent() async {
+    var port = _agentPort;
+    while (true) {
+      try {
+        final started = await AgentServer.start(widget.client, widget.library, port: port);
+        if (port != _agentPort) await widget.library.setAgentPort(port);
+        return started;
+      } on PortInUse {
+        final suggested = await AgentServer.freePortAfter(port);
+        if (!mounted) return null;
+        final picked = await askPort(context, suggested: suggested, taken: port);
+        if (picked == null || !mounted) return null;
+        port = picked;
+      }
+    }
+  }
+
+  Future<void> _changePort() async {
+    final picked = await askPort(context, suggested: _agentPort);
+    if (picked == null) return;
+    await widget.library.setAgentPort(picked);
+    if (mounted) setState(() {});
   }
 
   Future<void> _open(String title, WidgetBuilder body) => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -114,6 +143,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         client: widget.client,
                         server: _agent,
                         busy: _agentBusy,
+                        port: _agentPort,
+                        onChangePort: _changePort,
                         onToggle: c.connected || _agent != null ? _toggleAgent : null,
                       ),
                   },

@@ -53,7 +53,8 @@ flutter run
 ### Connect an AI agent
 
 In the phone or desktop app, connect to a dongle (or the simulated one), open **Agent**, and
-tap **Start MCP server**. The app shows the address, the access key, and a ready-made command:
+tap **Start MCP server**. If its port is in use, the app asks for another. It then shows the address,
+the access key, and a ready-made command:
 
 ```bash
 claude mcp add --transport http doppio http://192.168.1.20:8765/mcp --header "Authorization: Bearer YOUR_KEY"

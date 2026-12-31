@@ -9,11 +9,21 @@ import 'theme.dart';
 
 /// Starts the MCP server and shows what to give to the agent.
 class AgentTab extends StatelessWidget {
-  const AgentTab({super.key, required this.client, required this.server, required this.busy, required this.onToggle});
+  const AgentTab({
+    super.key,
+    required this.client,
+    required this.server,
+    required this.busy,
+    required this.port,
+    required this.onToggle,
+    required this.onChangePort,
+  });
   final DongleClient client;
   final AgentServer? server;
   final bool busy;
+  final int port;
   final VoidCallback? onToggle;
+  final VoidCallback onChangePort;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +43,10 @@ class AgentTab extends StatelessWidget {
         icon: Icon(s == null ? Icons.play_arrow : Icons.stop),
         label: Text(s == null ? 'Start MCP server' : 'Stop and release all keys'),
       ),
-      if (s != null) AccessDetails(s.access),
+      if (s == null)
+        TextButton(onPressed: busy ? null : onChangePort, child: Text('Port $port'))
+      else
+        AccessDetails(s.access),
       DongleAgentCard(client: client),
     ]);
   }

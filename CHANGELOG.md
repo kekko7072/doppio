@@ -4,6 +4,13 @@ Versions follow [Semantic Versioning](https://semver.org). Nothing here has been
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-31
+
+The app's MCP server no longer gets stuck on a busy port. Still not tested on real hardware.
+
+### Added
+- Pick the port of the app's MCP server. If another program uses it, the app says so and suggests a free one
+
 ## 0.5.0 - 2026-12-31
 
 Desktop packages and groundwork for the app stores. Still not tested on real hardware.

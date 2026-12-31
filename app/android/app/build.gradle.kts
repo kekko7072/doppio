@@ -29,11 +29,26 @@ android {
         versionName = flutter.versionName
     }
 
+    // Store uploads use a private upload key supplied by the release operator.
+    // The existing debug-signed release remains available for preview builds.
+    val storeRelease = System.getenv("DOPPIO_STORE_RELEASE") == "1"
+    if (storeRelease) {
+        fun requiredEnvironment(name: String): String =
+            System.getenv(name)?.takeIf { it.isNotBlank() }
+                ?: error("$name is required for a Doppio store release")
+
+        signingConfigs.create("store") {
+            storeFile = file(requiredEnvironment("DOPPIO_UPLOAD_KEYSTORE"))
+            require(storeFile!!.isFile) { "DOPPIO_UPLOAD_KEYSTORE does not point to a file" }
+            storePassword = requiredEnvironment("DOPPIO_UPLOAD_STORE_PASSWORD")
+            keyAlias = requiredEnvironment("DOPPIO_UPLOAD_KEY_ALIAS")
+            keyPassword = requiredEnvironment("DOPPIO_UPLOAD_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (storeRelease) "store" else "debug")
         }
     }
 }

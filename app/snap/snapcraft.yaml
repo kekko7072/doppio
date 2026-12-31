@@ -1,0 +1,26 @@
+name: doppio
+version: '0.5.0'
+summary: Control USB devices from your phone or computer
+description: |
+  Doppio connects to a compatible D1001 USB dongle over Bluetooth.
+  Use keyboard, mouse, gamepad and GPS profiles, record input sequences,
+  or allow an agent on your local network to control the connected device.
+  A built-in simulation lets you explore the app without hardware.
+base: core24
+grade: devel
+confinement: strict
+
+apps:
+  doppio:
+    command: doppio
+    extensions: [gnome]
+    plugs:
+      - bluez
+      - network
+      - network-bind
+
+parts:
+  doppio:
+    source: .
+    plugin: flutter
+    flutter-target: lib/main.dart

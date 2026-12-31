@@ -5,7 +5,7 @@ on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: [.github/workflows/release.yml, app/pubspec.yaml, "app/android/**", "app/macos/**", "app/linux/**", "app/windows/**"]
+    paths: [.github/workflows/release.yml, app/pubspec.yaml, "app/android/**", "app/macos/**", "app/linux/**", "app/windows/**", "app/snap/**"]
 permissions:
   contents: read
 concurrency:
@@ -43,11 +43,23 @@ jobs:
       - if: matrix.name == 'web'
         run: flutter build web --release && tar -czf ../out/Doppio-web.tar.gz -C build/web .
       - if: matrix.name == 'windows'
-        run: flutter build windows --release && cd build/windows/x64/runner/Release && 7z a "$GITHUB_WORKSPACE/out/Doppio-windows-x64.zip" .
+        run: flutter build windows --release && test -f build/windows/x64/runner/Release/Doppio.exe && cd build/windows/x64/runner/Release && 7z a "$GITHUB_WORKSPACE/out/Doppio-windows-x64.zip" .
       - if: matrix.name == 'macos'
         run: flutter build macos --release && ditto -c -k --keepParent build/macos/Build/Products/Release/*.app ../out/Doppio-macos.zip
       - uses: actions/upload-artifact@v7
         with: { name: "app-${{ matrix.name }}", path: out/, if-no-files-found: error }
+
+  snap:
+    name: Linux Snap
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: canonical/action-build@v1
+        id: build
+        with: { path: app }
+      - run: mkdir -p out && cp "${{ steps.build.outputs.snap }}" out/Doppio-linux.snap
+      - uses: actions/upload-artifact@v7
+        with: { name: app-snap, path: out/, if-no-files-found: error }
 
   files:
     name: board and MCP
@@ -83,7 +95,7 @@ jobs:
 
   publish:
     if: github.event_name == 'push'
-    needs: [app, files, firmware-image]
+    needs: [app, snap, files, firmware-image]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
@@ -94,6 +106,7 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           grep -q "^version: $version+" app/pubspec.yaml || { echo "app/pubspec.yaml is not at $version"; exit 1; }
+          grep -q "^version: '$version'$" app/snap/snapcraft.yaml || { echo "app/snap/snapcraft.yaml is not at $version"; exit 1; }
           awk -v h="## $version " 'index($0, h) == 1 {on=1; next} /^## /{on=0} on' CHANGELOG.md > notes.md
           grep -q . notes.md || { echo "CHANGELOG.md has no entry for $version"; exit 1; }
           (cd out && sha256sum * > SHA256SUMS.txt)

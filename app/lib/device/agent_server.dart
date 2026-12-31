@@ -102,7 +102,7 @@ class AgentServer {
 
   McpServer _build() {
     final server = McpServer(
-      const Implementation(name: 'doppio', version: '0.4.0'),
+      const Implementation(name: 'doppio', version: '0.5.0'),
       options: const McpServerOptions(
         instructions: 'Doppio is a physical USB device plugged into a host computer. These tools press real keys '
             'and move a real pointer on that host, and you cannot see its screen here. Switching profile unplugs '

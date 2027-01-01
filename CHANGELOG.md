@@ -4,6 +4,9 @@ Versions follow [Semantic Versioning](https://semver.org). Nothing here has been
 
 ## Unreleased
 
+### Changed
+- The README, website and order guide explain two ways to get a Doppio: ready-made (planned) and built by a board maker (open now)
+
 ## 0.6.0 - 2026-12-31
 
 The app's MCP server no longer gets stuck on a busy port. Still not tested on real hardware.

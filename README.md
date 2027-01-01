@@ -62,9 +62,18 @@ claude mcp add --transport http doppio http://192.168.1.20:8765/mcp --header "Au
 
 Without the app, [`mcp/`](mcp/) runs the same tools as a local command.
 
-## Get one made
+## Get a Doppio
 
-There is no shop. The files in [`hardware/order/`](hardware/order/) are ready for a board maker,
+There will be two ways. Only the second is open today.
+
+| | For | Status |
+| --- | --- | --- |
+| **Ready-made** | People who just want to use it: buy one finished Doppio | Planned, once the first boards are built and tested |
+| **Build it** | Makers: have a board maker produce it from the public files | Open now, at your own risk |
+
+### Get one made
+
+The files in [`hardware/order/`](hardware/order/) are ready for a board maker,
 who solders everything. **No board has been built and tested yet**, so the first ones are at your own risk.
 
 **JLCPCB** (what the files are prepared for):
@@ -79,6 +88,8 @@ who solders everything. **No board has been built and tested yet**, so the first
 On 27 December 2026 this was quoted at $115.23 for 5 boards, plus shipping and tax. The parts are
 about $5.55 of each board; most of the rest is fixed set-up cost.
 
+A shared project page on PCBWay, to order without uploading files, is planned after the first tested boards.
+
 **Another maker** (PCBWay, Seeed Fusion, Elecrow, a local shop): send the same three files and ask for
 "2 layers, 1.6 mm, blue, turnkey assembly, top side". `bom.csv` lists manufacturer part numbers. Ask
 them to confirm the rotation of U1, U2, U3, J1 and J2 against the white marks, because makers count
@@ -88,6 +99,7 @@ rotation differently.
 "help me order a Doppio". It stops before paying.
 
 Details, first power-up and design notes: [docs/hardware.md](docs/hardware.md).
+What happens once the first boards work: [docs/after-first-boards.md](docs/after-first-boards.md).
 
 ## Repository
 

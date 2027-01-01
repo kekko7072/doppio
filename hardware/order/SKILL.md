@@ -5,7 +5,10 @@ description: Help someone order assembled Doppio D1001 boards from JLCPCB for th
 
 # Order a Doppio
 
-There is no shop. Anyone can have the board made from the public files, for noncommercial use.
+There are two ways to get one. Ask which the person wants:
+
+- **Ready-made**, to just use it: planned, not on sale yet. Say so, and do not point to any seller.
+- **Build it**, made by a board maker from the public files, for noncommercial use: possible now, with the steps below.
 
 ## Say this first
 

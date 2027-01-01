@@ -7,13 +7,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "public"
 URL, REPO = "https://doppio.vezz.io", "https://github.com/kekko7072/doppio"
-UPDATED = "2026-12-28"
+UPDATED = "2027-01-01"
 TITLE = "Doppio: turn your phone into a USB keyboard, trackpad and gamepad"
 DESC = ("Doppio by vezz.io is a tiny USB dongle that makes your phone a real wired keyboard, trackpad or gamepad "
         "for any computer or machine, and lets AI agents control it over MCP. Free app, public design files.")
 FAQ = [
     ("Can I buy one or use it today?",
-     "Not yet. The board and its firmware are ready for a first test, but no board has been made. The app already works with a simulated dongle, so you can try it in your browser."),
+     "Not ready-made yet. Finished units are planned once the first boards are built and tested. If you like to build, you can have a board maker produce one from the public files now, at your own risk: no board has been made so far. The app already works with a simulated dongle, so you can try it in your browser."),
     ("Which USB ports does it fit?",
      "Doppio is designed with a USB-A plug on one end and a USB-C plug on the other, so it goes straight into either port without a cable. Use one end at a time."),
     ("Why not just use a Bluetooth keyboard?",
@@ -143,7 +143,7 @@ footer{{border-top:1px solid var(--line);padding-block:32px;font-size:15px;color
 </div></section>
 
 <section id="hardware"><div class="in two">
-<div><h2>As simple and cheap as it can be</h2><div class="price">$5.55</div><p>in parts per board: 17 parts around one ESP32-S3 module, at JLCPCB’s small-quantity prices on 27 December 2026. The bare board, assembly, shipping and tax come on top.</p><p>USB-A on one end, USB-C on the other, in 37 × 22 mm plus the plugs. The schematic, layout and ready-to-upload order files are public. <a href="{REPO}#get-one-made">How to get one made</a></p></div>
+<div><h2>As simple and cheap as it can be</h2><div class="price">$5.55</div><p>in parts per board: 17 parts around one ESP32-S3 module, at JLCPCB’s small-quantity prices on 27 December 2026. The bare board, assembly, shipping and tax come on top.</p><p>USB-A on one end, USB-C on the other, in 37 × 22 mm plus the plugs. The schematic, layout and ready-to-upload order files are public.</p><p><b>Ready-made.</b> Buy one and use it. Planned, once the first boards are built and tested.</p><p><b>Build it.</b> Have a board maker produce it from the public files. Open now, at your own risk. <a href="{REPO}#get-one-made">How to get one made</a></p></div>
 <figure><img src="/board.png" width="1568" height="872" loading="lazy" alt="3D render of the assembled Doppio D1001: a small blue board with a USB-C plug on one end, a USB-A plug on the other, the radio module in the middle and a button beside it"><figcaption>Model D1001, fully assembled. This is a computer render: no board has been made yet.</figcaption></figure>
 </div></section>
 
@@ -168,7 +168,7 @@ LLMS = f'''# Doppio by vezz.io
 > {DESC}
 
 Status on {UPDATED}: in development. The app and MCP server work with a simulated dongle. The
-circuit board is designed but not manufactured. The firmware is written and tested in an emulator, and has not run on hardware. There is nothing to buy yet.
+circuit board is designed but not manufactured. The firmware is written and tested in an emulator, and has not run on hardware. Ready-made units are planned but not on sale. Anyone can have a board maker produce one from the public files, at their own risk.
 
 Key facts:
 
